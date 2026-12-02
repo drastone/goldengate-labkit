@@ -1,6 +1,6 @@
 2377f6077cce3cd528a9878965556b34ec72692fdef5ad2a05076acb5bd9e03e  ./LABKIT_README.md
 7c29185a3ea0f583c2e2b62b8f2a0980fc0333e8c0a250c150735328bf2836d0  ./README.md
-665be9488861203396d638657e69ef8c53250861c9f8d99ffc16c5a19d79169b  ./VERSION
+1fae25c83a0a7e08e18a4a29dca21fd75c468c675911b82bf0de9b431a27915e  ./VERSION
 dbd4250e4c25ba3e849cdb5b4774566af3c062c5c892a73261baff05161d08fc  ./build_base_images.sh
 825360d93df80abaf1fd77fde8f3c3764ff1ed45d9acce955835c54e37d12794  ./centos/.dockerignore
 1480d5116129b8742fb2ed51c3fa75af7e55b40768e537f1401b9e16d38cb984  ./centos/Dockerfile
@@ -296,6 +296,7 @@ f49df99a9d5df16cd758f93a589b3eae22904ba031c88bf686ce2a96b25e174c  ./oracle/msa/u
 df12ec3edfe351b31ca79a2a30a776c5341a757c0429e0409d65202e23224fb8  ./oracle/msa/util/ogg_trail_parse.sh
 5fcddbf71def968ebcb46fd9828deb9d25a45a090bf9004d0d03e52a469bb57a  ./oracle/msa/util/ogg_trail_summary.sh
 a8647713c3777e62630b742be6cc9eaa56b1d5a506c21e76ad28922f62773604  ./oracle/ogg_api_server.py
+7d2f47f6c1b460d3d3724173893dd1e88182185005dcdfc3a89be022e9cb9f8f  ./oracle/pkg/app101_gtidset_patch.sql
 f0b2f83bc3f4717ceb6f62086f2c1704653a95779cfdab95f995d309441a2d82  ./oracle/pkg/f101_ogg_console.sql
 6af952bddb9772215526024d6b3fd66568a3843c7cd2ed1f25aa19b0d0851cda  ./oracle/pkg/start_ords.sh
 94f9b2c9cb82a2611c5565e86538c19c4c4a6673ae39eccb35dc4549e8dd00c2  ./oracle/script/grafana/GoldenGate Monitoring-1692602470568.json
