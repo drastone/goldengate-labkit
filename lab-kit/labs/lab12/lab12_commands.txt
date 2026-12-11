@@ -10,6 +10,11 @@ MAP SOE.*, TARGET SOE.*;
 view params d01
 start d01
 
+# Web UI: CW01 Add Extract wizard의 Parameter File 영역에 추가할 내용이다.
+-- TRANLOGOPTIONS INTEGRATEDPARAMS (MAX_SGA_SIZE 100)
+DDL INCLUDE ALL
+TABLE SOE.WEBUI_SYNC_TEST;
+
 docker exec -it demo_osrc_23ai bash
 sqlplus soe/soe@orclpdb1
 create table soe.webui_sync_test (
@@ -62,6 +67,10 @@ cat purge-oggbd-trails.json
 cat configure_trail_purge.sh
 sh configure_trail_purge.sh
 
+# 환경 변수는 현재 shell에만 유지된다. 새 terminal을 열었거나 다시 로그인했다면
+# task 조회 전에 REST API 접속 환경을 다시 불러온다.
+source 00_set_env.sh
+
 # 등록된 Trail purge task를 REST API로 다시 조회한다.
 curl -k -sS -u "${OGG_USER}:${OGG_PASS}" \
   "${OGG_BASE_URL}/tasks/PURGE_OGGHUB_TRAILS" \
@@ -74,9 +83,9 @@ docker exec demo_oggbd_23ai \
 | python3 -m json.tool
 
 cat 03_create_cr01_extract.json
-cat 04_create_cr01_extract.sh
+cat 03_create_cr01_extract.sh
 
-# CR01 생성과 database registration: 아래 curl과 sh 04_create_cr01_extract.sh 중 하나만 실행한다.
+# CR01 생성과 database registration: 아래 curl과 sh 03_create_cr01_extract.sh 중 하나만 실행한다.
 curl -k -sS -u "${OGG_USER}:${OGG_PASS}" \
   -H "Content-Type: application/json" \
   -X POST \
@@ -84,16 +93,16 @@ curl -k -sS -u "${OGG_USER}:${OGG_PASS}" \
   "${OGG_BASE_URL}/extracts/CR01" \
 | python3 -m json.tool
 
-sh 04_create_cr01_extract.sh
+sh 03_create_cr01_extract.sh
 
 # 다음 결과에 "EXTRACT CR01 stopped"가 있어야 DR01 생성 단계로 진행한다.
 # CR01이 없으면 생성과 registration 응답을 먼저 확인한다.
 sh 01_check_extracts.sh
 
 cat 06_create_dr01_replicat.json
-cat 07_create_dr01_replicat.sh
+cat 06_create_dr01_replicat.sh
 
-# DR01 생성: 아래 curl과 sh 07_create_dr01_replicat.sh 중 하나만 실행한다.
+# DR01 생성: 아래 curl과 sh 06_create_dr01_replicat.sh 중 하나만 실행한다.
 curl -k -sS -u "${OGG_USER}:${OGG_PASS}" \
   -H "Content-Type: application/json" \
   -X POST \
@@ -101,7 +110,7 @@ curl -k -sS -u "${OGG_USER}:${OGG_PASS}" \
   "${OGG_BASE_URL}/replicats/DR01" \
 | python3 -m json.tool
 
-sh 07_create_dr01_replicat.sh
+sh 06_create_dr01_replicat.sh
 sh 02_check_replicats.sh
 
 cat 08_start_cr01.sh
