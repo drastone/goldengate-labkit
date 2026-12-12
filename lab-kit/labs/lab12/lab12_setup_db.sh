@@ -16,7 +16,11 @@ case "${LAB12_ROLE}" in
 esac
 
 export LAB12_ROLE TARGET_DB_CONTAINER HOST_ORDS_PORT
-export LAB12_LOG_DIR="${LAB12_LOG_DIR:-$(cd "${LAB12_DIR}/../.." && pwd)/logs/lab12/${LAB12_ROLE}}"
+if [[ -n "${LAB12_LOG_ROOT:-}" ]]; then
+  export LAB12_LOG_DIR="${LAB12_LOG_ROOT}/${LAB12_ROLE}"
+else
+  export LAB12_LOG_DIR="${LAB12_LOG_DIR:-$(cd "${LAB12_DIR}/../.." && pwd)/logs/lab12/${LAB12_ROLE}}"
+fi
 
 echo "==> Configure ${LAB12_ROLE} APEX/ORDS: ${TARGET_DB_CONTAINER}, host port ${HOST_ORDS_PORT}"
 bash "${LAB12_DIR}/lab12_prepare_media.sh"

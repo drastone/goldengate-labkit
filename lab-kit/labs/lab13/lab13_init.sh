@@ -97,7 +97,9 @@ done
 
 echo
 echo "Prepare Oracle APEX/ORDS prerequisites."
-bash "${LAB12_INIT}" "$@"
+# Keep separate latest.log links for the chapter and the shared installer.
+LAB12_LOG_DIR="${LAB_INIT_LOG_DIR}/apex-ords" \
+  LAB12_LOG_ROOT="${LAB_INIT_LOG_DIR}" bash "${LAB12_INIT}" "$@"
 
 if [ "${MODE}" = migration ]; then
   echo

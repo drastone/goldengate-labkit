@@ -8,9 +8,10 @@ cat ../lab12/lab12_install_ords.sh
 cat ../lab12/lab12_configure_workspace.sh
 cat ../lab12/check_lab12.sh
 
-bash ../lab12/check_lab12.sh
+LAB12_LOG_DIR=/home/oracle/logs/lab13/target bash ../lab12/check_lab12.sh
 
-ls -ltr /home/oracle/logs/lab12
+ls -ltr /home/oracle/logs/lab13
+ls -ltr /home/oracle/logs/lab13/{source,target}
 
 ls -lh /home/oracle/oracle/pkg/apex_26.1.zip
 ls -lh /home/oracle/oracle/pkg/ords-26.2.3.237.1104.zip
