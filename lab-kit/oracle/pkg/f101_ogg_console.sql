@@ -54328,11 +54328,6 @@ wwv_flow_imp_page.create_page(
 ,p_step_title=>'Generate Consumer'
 ,p_warn_on_unsaved_changes=>'N'
 ,p_autocomplete_on_off=>'OFF'
-,p_html_page_header=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'</br></br>',
-'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Confirm Action</b></br>',
-'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Are you sure you want to remove this process?',
-'</br></br>'))
 ,p_step_template=>wwv_flow_imp.id(141233954226114006986)
 ,p_page_template_options=>'#DEFAULT#'
 ,p_dialog_height=>'760'
