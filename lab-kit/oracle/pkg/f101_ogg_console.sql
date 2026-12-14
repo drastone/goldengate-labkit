@@ -51917,7 +51917,11 @@ wwv_flow_imp_page.create_page_plug(
 '            remdq(json_serialize(a.res.response.spaceUsed)) Total_Space_Used,',
 '            remdq(json_serialize(a.res.response.sequenceMin)) ||'''' to '''' || remdq(json_serialize(a.res.response.sequenceMax)) Sequences,',
 '            ''''fa-download'''' actions,',
-'            ''''fa-clock-o is-open'''' icon1,',
+'            case when regexp_like(a.trail, ''''^[[:alnum:]]{2}$'''') then',
+'                ''''<a class="t-Button t-Button--noUI t-Button--icon js-trail-download" title="Download trail" aria-label="Download trail '''' || apex_escape.html_attribute(a.trail) || ''''" href="'''' ||',
+'                apex_escape.html_attribute(apex_page.get_url(p_page=>164, p_clear_cache=>''''164'''', p_items=>''''P164_PROCESS'''', p_values=>a.trail)) ||',
+'                ''''"><span class="fa fa-download" aria-hidden="true"></span></a>''''',
+'            end icon1,',
 '            ''''fa-clock-o is-open" style="color:red'''' icon2',
 '        from traildetail a ',
 '        where session_id = ''''&APP_SESSION.''''',
@@ -51960,7 +51964,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'APPLY_THEME_COLORS', 'Y',
   'DESCRIPTION', '<div class="tr-row"><div class="tc tc1"><strong>&NAME.</strong></div><div class="tc tc2">&PRODUCER.</div><div class="tc tc3">&CONSUMER.</div><div class="tc tc4">&DISTPATH.</div><div class="tc tc5">&MAX_SIZE.</div><div class="tc tc6">&TOTAL_SPACE_USED'
-||'.</div><div class="tc tc7">&SEQUENCES.</div></div>',
+||'.</div><div class="tc tc7">&SEQUENCES.</div><div style="flex:0 0 36px;align-self:center;text-align:center">&ICON1!RAW.</div></div>',
   'DISPLAY_AVATAR', 'N',
   'DISPLAY_BADGE', 'N',
   'HIDE_BORDERS', 'N',
@@ -52107,6 +52111,7 @@ wwv_flow_imp_page.create_component_action(
 ,p_action_css_classes=>'t-Button--noUI'
 ,p_is_hot=>false
 ,p_show_as_disabled=>false
+,p_condition_type=>'NEVER'
 );
 wwv_flow_imp_page.create_component_action(
  p_id=>wwv_flow_imp.id(39270176553467710)
