@@ -5686,6 +5686,17 @@ wwv_flow_imp_shared.create_list_item(
 ,p_list_item_current_type=>'TARGET_PAGE'
 );
 wwv_flow_imp_shared.create_list_item(
+ p_id=>wwv_flow_imp.id(14124445455702824038365883)
+,p_list_item_display_sequence=>80
+,p_list_item_link_text=>'Config'
+,p_static_id=>'console-config'
+,p_list_item_link_target=>'f?p=&APP_ID.:12150:&SESSION.::&DEBUG.:::'
+,p_list_item_icon=>'fa-cog'
+,p_parent_list_item_id=>wwv_flow_imp.id(141234288601289007944)
+,p_security_scheme=>wwv_flow_imp.id(141234226584697007250)
+,p_list_item_current_type=>'TARGET_PAGE'
+);
+wwv_flow_imp_shared.create_list_item(
  p_id=>wwv_flow_imp.id(141234289569426007945)
 ,p_list_item_display_sequence=>90
 ,p_list_item_link_text=>'Sign Out'
@@ -20880,6 +20891,7 @@ wwv_flow_imp_shared.create_acl_role(
 ,p_static_id=>'ADMINISTRATOR'
 ,p_name=>'Administrator'
 ,p_description=>'Role assigned to application administrators.'
+,p_users=>wwv_flow_t_varchar2('GGADMIN')
 ,p_version_scn=>'1'
 );
 end;
