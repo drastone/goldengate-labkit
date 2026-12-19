@@ -49,7 +49,7 @@ create table soe.daily_fund_price (
 );
 alter table soe.daily_fund_price add description varchar2(50);
 
-stats d01
+stats replicat d01, ddlsonly
 
 # Target DB terminal: verify the replicated table and column
 # 실행 위치: Base Linux: 별도 터미널에서 demo_otrg_23ai 진입
