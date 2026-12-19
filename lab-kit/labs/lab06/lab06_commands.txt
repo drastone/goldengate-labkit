@@ -102,6 +102,7 @@ update soe.staff set job = 'Data Engineer' where id = 2;
 commit;
 delete from soe.staff where id = 1;
 commit;
+exit
 
 # 실행 위치: Base Linux: Admin Client 실행
 docker exec -it -u ogg demo_ogg_23ai adminclient
