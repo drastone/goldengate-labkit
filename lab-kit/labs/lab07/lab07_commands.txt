@@ -38,6 +38,9 @@ view params d01
 start d01
 info all
 
+# Terminal A: Source container shell
+sqlplus soe/soe@orclpdb1
+
 # Source SOE SQL*Plus: 다음 DDL/DML만 복사
 create table soe.daily_fund_price (
   dt varchar2(8),
