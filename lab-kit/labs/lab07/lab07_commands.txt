@@ -9,7 +9,7 @@ sh create_source_business_objects.sh
 sh gen_init.sh
 
 sh gen_0.sh 2
-sh gen_base.sh 100 1
+sh gen_base.sh 10 1
 
 # OGGHUB Admin Client: Source 컨테이너 셸에서 전환하여 DDL 정책 설정
 stop d01
