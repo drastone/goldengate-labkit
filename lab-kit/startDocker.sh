@@ -485,7 +485,7 @@ restart_ords() {
   local container="$1"
 
   if ! ords_home_exists "${container}"; then
-    echo "INFO: ${container}: ORDS is not installed; run lab12_init.sh before using APEX"
+    echo "INFO: ${container}: ORDS is not installed; run sh lab13_init.sh from /home/oracle/labs/lab13 before using APEX"
     return 0
   fi
 
@@ -583,7 +583,7 @@ ensure_ords_ready() {
   local attempt=1
 
   if ! ords_home_exists "${container}"; then
-    echo "INFO: ${label}: ORDS is not installed; skip readiness check until lab12_init.sh"
+    echo "INFO: ${label}: ORDS is not installed; skip readiness check until you run sh lab13_init.sh from /home/oracle/labs/lab13"
     return 0
   fi
 

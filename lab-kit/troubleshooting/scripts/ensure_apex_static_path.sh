@@ -28,7 +28,7 @@ if [ -x "${ORDS_HOME}/bin/ords" ]; then
 elif [ -f "${ORDS_HOME}/ords.war" ]; then
   ORDS_CMD="java -jar ${ORDS_HOME}/ords.war"
 else
-  log "SKIP: ORDS is not installed; run lab12_init.sh first"
+  log "SKIP: ORDS is not installed; run sh lab13_init.sh from /home/oracle/labs/lab13 first"
   exit 0
 fi
 

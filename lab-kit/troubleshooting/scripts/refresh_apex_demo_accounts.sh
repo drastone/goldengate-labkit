@@ -41,7 +41,7 @@ SQL
 APEX_SCHEMA="$(printf '%s\n' "${APEX_PROBE_OUTPUT}" | sed -n 's/^APEX_SCHEMA=//p' | tail -1)"
 
 if ! printf '%s\n' "${APEX_SCHEMA}" | grep -Eq '^[A-Z][A-Z0-9_$#]*$'; then
-  echo "SKIP: VALID APEX is not installed in ${PDB_NAME}; run lab12_init.sh first"
+  echo "SKIP: VALID APEX is not installed in ${PDB_NAME}; run sh lab13_init.sh from /home/oracle/labs/lab13 first"
   exit 0
 fi
 
