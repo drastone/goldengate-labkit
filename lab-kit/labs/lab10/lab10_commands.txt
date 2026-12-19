@@ -1,10 +1,13 @@
-alter replicat kaf01, extseqno 4, extrba 3865
+# 한 번에 파일 전체를 붙여넣거나 셸 스크립트로 실행하지 않는다.
+# 본문에 따른 순서로 같은 실행 위치의 명령 블록만 복사한다.
+# 실행 위치: Base Linux: Lakehouse 실습 준비
 
 cd /home/oracle/labs/lab10
 sh lab10_init.sh
 
 docker ps --filter name=demo_minio --filter name=demo_iceberg_catalog --format "table {{.Names}} | {{.Status}} | {{.Ports}}"
 
+# 실행 위치: Base Linux: Kafka-Iceberg writer 설정; .env를 덮어쓰는 것은 새 실습에서만
 cd /home/oracle/oracle/script/lakehouse/kafka-iceberg-writer
 pwd
 ls -ltr
@@ -13,9 +16,12 @@ cat docker-compose.kafka-iceberg-writer.yml
 chmod 600 .env
 cat .env
 docker compose --env-file .env -f docker-compose.kafka-iceberg-writer.yml up -d --build
+# 실행 위치: Base Linux: SQL*Plus 및 Source 컨테이너 셸이 아닌 호스트에서 실행
 docker logs --tail 80 demo_kafka_iceberg_writer
 
+# 실행 위치: Base Linux: 별도 터미널에서 demo_osrc_23ai 진입
 docker exec -it demo_osrc_23ai bash
+# 실행 위치: 위에서 지정한 DB 컨테이너 셸: SQL*Plus 실행
 sqlplus soe/soe@orclpdb1
 insert into soe.employee
 values (
@@ -29,10 +35,12 @@ values (
 );
 commit;
 
+# 실행 위치: Base Linux: SQL*Plus 및 Source 컨테이너 셸이 아닌 호스트에서 실행
 docker logs --tail 80 demo_kafka_iceberg_writer
 
 docker exec demo_kafka_iceberg_writer python /app/query_iceberg.py
 
 cd /home/oracle
+# 실행 위치: Base Linux: Iceberg 적재 확인 후 선택 서비스 종료
 sh stopLakehouse.sh
 docker ps --filter name=demo_minio --filter name=demo_iceberg_catalog --filter name=demo_trino --filter name=demo_kafka_iceberg_writer --format "table {{.Names}} | {{.Status}}"

@@ -1,3 +1,7 @@
+# 한 번에 파일 전체를 붙여넣거나 셸 스크립트로 실행하지 않는다.
+# 본문에 따른 순서로 같은 실행 위치의 명령 블록만 복사한다.
+# 실행 위치: Base Linux: APEX/ORDS 준비
+
 cd /home/oracle/labs/lab13
 cat lab13_init.sh
 bash lab13_init.sh
@@ -8,6 +12,7 @@ cat ../lab12/lab12_install_ords.sh
 cat ../lab12/lab12_configure_workspace.sh
 cat ../lab12/check_lab12.sh
 
+# 실행 위치: Base Linux (lab13): 공유 점검 스크립트로 Target 로그 확인
 LAB12_LOG_DIR=/home/oracle/logs/lab13/target bash ../lab12/check_lab12.sh
 
 ls -ltr /home/oracle/logs/lab13
@@ -19,7 +24,8 @@ ls -lh /home/oracle/oracle/pkg/ords-26.2.3.237.1104.zip
 curl -I http://localhost:8080/ords/
 curl -I http://localhost:35080/ords/
 curl -I http://localhost:36080/ords/
-ssh -i ./.ssh/id_ed25519 -p 7822 -L 36080:127.0.0.1:36080 root@219.240.178.144
+# 원격 SSH 터널은 선택 사항. 자신의 대상 호스트·포트·계정으로만 실행한다.
+# ssh -p <SSH_PORT> -L 36080:127.0.0.1:36080 <SSH_USER>@<SSH_HOST>
 
 # Destructive recovery commands. Read the warnings before use.
 cat ../lab12/remove_ords.sh
@@ -28,4 +34,5 @@ cat ../lab12/lab12_reset.sh
 
 ls -lh /home/oracle/oracle/pkg/f101_ogg_console.sql
 cat ../lab12/copy_app101_to_windows.sh
+# 실행 위치: Base Linux: App 101 파일을 Windows로 복사; 이후 브라우저에서 수동 import
 bash ../lab12/copy_app101_to_windows.sh

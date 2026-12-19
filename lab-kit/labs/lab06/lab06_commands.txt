@@ -1,4 +1,10 @@
+# 한 번에 파일 전체를 붙여넣거나 셸 스크립트로 실행하지 않는다.
+# 본문에 따른 순서로 같은 실행 위치의 명령 블록만 복사한다.
+# 실행 위치: Base Linux: OGGHUB Admin Client 열기
+
+# 실행 위치: Base Linux: Admin Client 실행
 docker exec -it -u ogg demo_ogg_23ai adminclient
+# 실행 위치: Admin Client: 접속 후 다음 OGG 명령을 실행
 connect http://localhost as oggadmin !
 info all
 view GLOBALS
@@ -12,7 +18,25 @@ DBLOGIN USERIDALIAS src_ogg DOMAIN OracleGoldenGate
 DBLOGIN USERIDALIAS trg_ogg DOMAIN OracleGoldenGate
 info profile default
 
+# 실행 위치: OGGHUB Admin Client: 편집기를 연 뒤 아래 파라미터 블록만 편집기에 붙여넣기
 edit params c01
+
+# C01 파라미터 편집기: 아래 블록만 복사하고 저장
+EXTRACT c01
+USERIDALIAS src_ogg DOMAIN OracleGoldenGate
+-- TRANLOGOPTIONS INTEGRATEDPARAMS (MAX_SGA_SIZE 100)
+eofdelaycsecs 10
+cachemgr cachesize 128M
+LOGALLSUPCOLS
+UPDATERECORDFORMAT COMPACT
+
+DDL INCLUDE ALL
+
+EXTTRAIL ca
+
+table soe.*;
+
+# 실행 위치: OGGHUB Admin Client: 편집기를 저장·종료한 후 확인
 view params c01
 
 DBLOGIN USERIDALIAS src_ogg DOMAIN OracleGoldenGate
@@ -26,7 +50,22 @@ register extract c01 database
 DBLOGIN USERIDALIAS trg_ogg DOMAIN OracleGoldenGate
 ADD CHECKPOINTTABLE OGG.GGSCKPT
 INFO CHECKPOINTTABLE OGG.GGSCKPT
+# 실행 위치: OGGHUB Admin Client: 편집기를 연 뒤 아래 파라미터 블록만 편집기에 붙여넣기
 edit params d01
+
+# D01 파라미터 편집기: 아래 블록만 복사하고 저장
+REPLICAT D01
+USERIDALIAS trg_ogg DOMAIN OracleGoldenGate
+ASSUMETARGETDEFS
+APPLYNOOPUPDATES
+DISCARDFILE D01_PERF.dsc, PURGE, MEGABYTES 100
+REPORTCOUNT EVERY 1 MINUTES RATE
+
+DDL INCLUDE MAPPED
+
+MAP SOE.*, TARGET SOE.*;
+
+# 실행 위치: OGGHUB Admin Client: 편집기를 저장·종료한 후 확인
 view params d01
 dblogin useridalias trg_ogg
 add replicat d01, exttrail ca, checkpointtable OGG.GGSCKPT
@@ -36,10 +75,13 @@ info all
 start d01
 info all
 
+# 실행 위치: Base Linux: 다른 터미널 또는 Admin Client에서 나온 뒤 실행
 cd /home/oracle/labs/lab06
 cat lab06_commands.txt
 
+# 실행 위치: Base Linux: 별도 터미널에서 demo_osrc_23ai 진입
 docker exec -it demo_osrc_23ai bash
+# 실행 위치: 위에서 지정한 DB 컨테이너 셸: SQL*Plus 실행
 sqlplus soe/soe@orclpdb1
 
 create table soe.staff (
@@ -61,11 +103,14 @@ commit;
 delete from soe.staff where id = 1;
 commit;
 
+# 실행 위치: Base Linux: Admin Client 실행
 docker exec -it -u ogg demo_ogg_23ai adminclient
 stats c01
 stats d01
 
+# 실행 위치: Base Linux: 별도 터미널에서 demo_otrg_23ai 진입
 docker exec -it demo_otrg_23ai bash
+# 실행 위치: 위에서 지정한 DB 컨테이너 셸: SQL*Plus 실행
 sqlplus soe/soe@orclpdb1
 set linesize 80
 col id for 999

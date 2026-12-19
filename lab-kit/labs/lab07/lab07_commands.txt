@@ -1,3 +1,8 @@
+# 한 번에 파일 전체를 붙여넣거나 셸 스크립트로 실행하지 않는다.
+# 본문에 따른 순서로 같은 실행 위치의 명령 블록만 복사한다.
+# 실행 위치: Base Linux: Source DB 컨테이너 진입
+
+# 실행 위치: Base Linux: 별도 터미널에서 demo_osrc_23ai 진입
 docker exec -it demo_osrc_23ai bash
 cd /home/oracle/script/osa/23ai
 sh create_source_business_objects.sh
@@ -6,7 +11,7 @@ sh gen_init.sh
 sh gen_0.sh 2
 sh gen_base.sh 100 1
 
-# DDL synchronization policy and verification
+# OGGHUB Admin Client: Source 컨테이너 셸에서 전환하여 DDL 정책 설정
 stop d01
 edit params d01
 
@@ -33,6 +38,7 @@ view params d01
 start d01
 info all
 
+# Source SOE SQL*Plus: 다음 DDL/DML만 복사
 create table soe.daily_fund_price (
   dt varchar2(8),
   fund_code varchar2(20),
@@ -43,7 +49,9 @@ alter table soe.daily_fund_price add description varchar2(50);
 stats d01
 
 # Target DB terminal: verify the replicated table and column
+# 실행 위치: Base Linux: 별도 터미널에서 demo_otrg_23ai 진입
 docker exec -it demo_otrg_23ai bash
+# 실행 위치: 위에서 지정한 DB 컨테이너 셸: SQL*Plus 실행
 sqlplus soe/soe@orclpdb1
 col table_name for a30
 col status for a30
@@ -80,25 +88,32 @@ from dual@to_src;
 # Source DB terminal: record the initial-load base SCN
 exit
 exit
+# 실행 위치: Base Linux: 별도 터미널에서 demo_osrc_23ai 진입
 docker exec -it demo_osrc_23ai bash
+# 실행 위치: 위에서 지정한 DB 컨테이너 셸: SQL*Plus 실행
 sqlplus soe/soe@orclpdb1
+# 실행 위치: Source SQL*Plus: BASE_SCN을 기록; 초기 적재와 D02에 동일한 값 사용
 select current_scn as base_scn
 from v$database;
 
 # Target DB terminal: load the Source snapshot as of the base SCN
 exit
 exit
+# 실행 위치: Base Linux: 별도 터미널에서 demo_otrg_23ai 진입
 docker exec -it demo_otrg_23ai bash
+# 실행 위치: 위에서 지정한 DB 컨테이너 셸: SQL*Plus 실행
 sqlplus soe/soe@orclpdb1
 truncate table soe.employee;
 insert into soe.employee
-select * from soe.employee@to_src as of scn 4566117;
+select * from soe.employee@to_src as of scn &base_scn;
 commit;
 
 # Source DB terminal: generate changes after the base SCN
 exit
 exit
+# 실행 위치: Base Linux: 별도 터미널에서 demo_osrc_23ai 진입
 docker exec -it demo_osrc_23ai bash
+# 실행 위치: 위에서 지정한 DB 컨테이너 셸: SQL*Plus 실행
 sqlplus soe/soe@orclpdb1
 insert into soe.employee
 values (33, 'Sophia', 'sophia@gmail.com', 28, '010-1111-4444', 'Data Analyst', sysdate);
@@ -113,14 +128,25 @@ commit;
 
 # Admin Client terminal: start temporary Replicat D02 after the base SCN
 edit params d02
+
+# D02 파라미터 편집기: 아래 블록을 복사한 뒤 저장한다.
+REPLICAT D02
+USERIDALIAS trg_ogg DOMAIN OracleGoldenGate
+DISCARDFILE D02.dsc, APPEND
+
+MAP SOE.employee, TARGET SOE.employee;
+
+# OGGHUB Admin Client: 편집기를 저장·종료한 다음 실행
 view params d02
 dblogin useridalias trg_ogg
 add replicat d02, exttrail ca, checkpointtable OGG.GGSCKPT
 info all
-start replicat d02 aftercsn 4566117
+# 예제 숫자 대신 앞서 기록한 동일한 BASE_SCN으로 바꾼 뒤 실행한다.
+# start replicat d02 aftercsn <BASE_SCN>
 send d02 status
 stats d02
 
+# 실행 위치: Target SQL*Plus: D02 상태 확인 후 이 터미널로 전환
 set linesize 160
 set pagesize 100
 col id for 999
@@ -143,6 +169,7 @@ from soe.employee
 where id in (33, 34, 35)
 order by id;
 
+# 실행 위치: OGGHUB Admin Client: EOF/RBA 조건과 적용 상태 확인 후 절차에 맞춰 중지
 stop c01
 send d01 status
 send d02 status
@@ -163,8 +190,14 @@ start d01
 start c01
 info all
 
+# Base Linux: Logdump용 GoldenGate 컨테이너 셸 열기
+# 실행 위치: Base Linux: 별도 터미널에서 demo_ogg_23ai 진입
+docker exec -it -u ogg demo_ogg_23ai bash
+# GoldenGate 컨테이너 셸
 ls -ltr /u02/Deployment/var/lib/data
+# 실행 위치: GoldenGate 컨테이너 셸: Logdump 실행
 /u01/ogg/bin/logdump
+# 실행 위치: Logdump 프롬프트: 자신의 trail 파일명 사용
 open /u02/Deployment/var/lib/data/ca000000000
 ghdr on
 detail on

@@ -1,14 +1,22 @@
+# 한 번에 파일 전체를 붙여넣거나 셸 스크립트로 실행하지 않는다.
+# 본문에 따른 순서로 같은 실행 위치의 명령 블록만 복사한다.
+# 실행 위치: Base Linux (/home/oracle): 배포본 다운로드와 체크섬 확인
+
 cd /home/oracle
 curl -fLO https://github.com/drastone/goldengate-labkit/releases/latest/download/goldengate-labkit.tar.gz
 curl -fLO https://github.com/drastone/goldengate-labkit/releases/latest/download/goldengate-labkit.tar.gz.sha256
 ls -ltr
+# 실행 위치: Base Linux: OK 확인 후에만 압축 풀기
 sha256sum -c goldengate-labkit.tar.gz.sha256
 tar -xzf goldengate-labkit.tar.gz --strip-components=1
 cat VERSION
 ls -ld oracle/pkg centos/pkg labs
 
-cd /mnt/c/Users/<WindowsUser>/Downloads/
+# Base Linux: C:\Users 아래의 실제 Windows 사용자 폴더명 입력
+read -r -p "Windows user folder: " WINDOWS_USER
+cd "/mnt/c/Users/${WINDOWS_USER:?Set WINDOWS_USER first}/Downloads"
 ls -ltr wget.sh
+# 실행 위치: Base Linux: 방금 받은 해당 제품의 wget.sh인지 확인
 mv wget.sh /home/oracle/oracle/pkg/wget_oracle_db_26ai.sh
 cd /home/oracle/oracle/pkg
 chmod 700 wget_oracle_db_26ai.sh
@@ -17,8 +25,9 @@ sh wget_oracle_db_26ai.sh
 ls -lh V1054592-01.zip
 sha256sum V1054592-01.zip
 
-cd /mnt/c/Users/<WindowsUser>/Downloads/
+cd "/mnt/c/Users/${WINDOWS_USER:?Set WINDOWS_USER first}/Downloads"
 ls -ltr wget.sh
+# 실행 위치: Base Linux: 방금 받은 해당 제품의 wget.sh인지 확인
 mv wget.sh /home/oracle/oracle/pkg/wget_oracle_goldengate_26ai.sh
 cd /home/oracle/oracle/pkg
 chmod 700 wget_oracle_goldengate_26ai.sh
@@ -27,8 +36,9 @@ sh wget_oracle_goldengate_26ai.sh
 ls -lh V1054774-01.zip
 sha256sum V1054774-01.zip
 
-cd /mnt/c/Users/<WindowsUser>/Downloads/
+cd "/mnt/c/Users/${WINDOWS_USER:?Set WINDOWS_USER first}/Downloads"
 ls -ltr wget.sh
+# 실행 위치: Base Linux: 방금 받은 해당 제품의 wget.sh인지 확인
 mv wget.sh /home/oracle/oracle/pkg/wget_oracle_goldengate_for_DAA_26ai.sh
 cd /home/oracle/oracle/pkg/
 chmod 700 wget_oracle_goldengate_for_DAA_26ai.sh
@@ -36,8 +46,9 @@ ls -ltr wget_oracle_goldengate_for_DAA_26ai.sh
 sh wget_oracle_goldengate_for_DAA_26ai.sh
 sha256sum V1054834-01.zip
 
-cd /mnt/c/Users/<WindowsUser>/Downloads/
+cd "/mnt/c/Users/${WINDOWS_USER:?Set WINDOWS_USER first}/Downloads"
 ls -ltr wget.sh
+# 실행 위치: Base Linux: 방금 받은 해당 제품의 wget.sh인지 확인
 mv wget.sh /home/oracle/centos/pkg/wget_oracle_stream_analytics_26ai.sh
 cd /home/oracle/centos/pkg
 chmod 700 wget_oracle_stream_analytics_26ai.sh
@@ -47,7 +58,7 @@ pwd
 ls -lh V1054826-01.zip
 sha256sum V1054826-01.zip
 
-cd /mnt/c/Users/<WindowsUser>/Downloads
+cd "/mnt/c/Users/${WINDOWS_USER:?Set WINDOWS_USER first}/Downloads"
 ls -1 jdk-21*_linux-x64_bin.rpm
 mv jdk-21*_linux-x64_bin.rpm /home/oracle/centos/pkg/jdk-21_linux-x64_bin.rpm
 cd /home/oracle/centos/pkg
@@ -56,7 +67,7 @@ pwd
 ls -lh jdk-21_linux-x64_bin.rpm
 sha256sum jdk-21_linux-x64_bin.rpm
 
-cd /mnt/c/Users/<WindowsUser>/Downloads
+cd "/mnt/c/Users/${WINDOWS_USER:?Set WINDOWS_USER first}/Downloads"
 ls -lh apex_26.1.zip ords-26.2.3.237.1104.zip
 mv apex_26.1.zip ords-26.2.3.237.1104.zip /home/oracle/oracle/pkg/
 cd /home/oracle/oracle/pkg
@@ -79,14 +90,19 @@ sha256sum oracle/pkg/apex_26.1.zip
 sha1sum oracle/pkg/ords-26.2.3.237.1104.zip
 
 cat /home/oracle/build_base_images.sh
+# 실행 위치: Base Linux: ERROR 또는 fatal 없이 통과해야 다음 블록 실행
 sh /home/oracle/build_base_images.sh --check-only
+# 실행 위치: Base Linux: 실제 이미지 빌드; 사전 점검 통과 후
 sh /home/oracle/build_base_images.sh
+# 실행 위치: Base Linux: 이미지 빌드 완료 후 사전 점검
 sh check_labkit.sh
+# 실행 위치: Base Linux: 필수 점검 통과 후 단 한 번 생성·기동
 sh create_docker.sh
+# 실행 위치: Base Linux: 생성 후 상태 확인
 sh status_labkit.sh
 free -h
 docker stats --no-stream
 
 cd /home/oracle
-bash startDocker.sh
+# 실행 위치: Base Linux: 중지 후 다시 시작할 때만; 직전 create_docker.sh가 성공했다면 즉시 반복하지 않음
 sh startDocker.sh

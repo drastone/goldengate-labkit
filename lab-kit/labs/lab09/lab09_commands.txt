@@ -1,7 +1,13 @@
+# 한 번에 파일 전체를 붙여넣거나 셸 스크립트로 실행하지 않는다.
+# 본문에 따른 순서로 같은 실행 위치의 명령 블록만 복사한다.
+# 실행 위치: Base Linux: Kafka 포트와 토픽 확인
+
 docker exec demo_centos sh -lc "ss -ltn | grep ':9092 '"
 docker exec demo_centos /usr/local/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
 
+# 실행 위치: Base Linux: Admin Client 실행
 docker exec -it -u ogg demo_ogg_23ai adminclient
+# 실행 위치: Admin Client: 접속 후 다음 OGG 명령을 실행
 connect http://localhost as oggadmin !
 info distpath all
 alter credentialstore add user oggadmin password WElcome1234## alias oggbd_admin domain OracleGoldenGate
@@ -11,7 +17,9 @@ start distpath dpkaf01
 info distpath all
 info distpath dpkaf01
 
+# 실행 위치: Base Linux: Admin Client 실행
 docker exec -it -u ogg demo_oggbd_23ai adminclient
+# 실행 위치: Admin Client: 접속 후 다음 OGG 명령을 실행
 connect http://localhost as oggadmin !
 shell ls -l /u02/Deployment/etc/conf/ogg/kaf01*
 shell cat /u02/Deployment/etc/conf/ogg/kaf01.prm
@@ -23,6 +31,7 @@ start kaf01
 info all
 stats kaf01
 
+# 실행 위치: Base Linux: 별도 터미널에서 demo_centos 진입
 docker exec -it demo_centos bash
 kafka-topics.sh --bootstrap-server localhost:9092 --list
 kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic SOE.EMPLOYEE --from-beginning --property print.key=true --timeout-ms 30000
@@ -30,36 +39,50 @@ kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic SOE.EMPLOYEE
 KAFKA_FROM_BEGINNING=N /root/consume_soe_employee.sh
 /root/consume_soe_employee.sh SOE.OTHER_TABLE
 
+# 실행 위치: OGGHUB Admin Client: Kafka 셸이 아닌 C01 전용 탭
 edit params c01
 view params c01
 stop c01
 start c01
 info all
-alter replicat kaf01, extseqno 4, extrba 3865
+# OGGBD Admin Client: 기록한 sequence/RBA를 대입한 뒤 한 줄만 실행한다.
+# alter replicat kaf01, extseqno <SEQUENCE>, extrba <RBA>
 
+# 실행 위치: OGGBD Admin Client: KAF01 속성 확인과 기동
 shell vi /u02/Deployment/etc/conf/ogg/kaf01.props
 shell cat /u02/Deployment/etc/conf/ogg/kaf01.props
+# 실행 위치: OGGBD Admin Client: 현재 KAF01 상태를 먼저 확인
 stop kaf01
 info kaf01 detail
 start kaf01
 info kaf01
 
+# 실행 위치: Base Linux: 별도 터미널에서 demo_osrc_23ai 진입
 docker exec -it demo_osrc_23ai bash
+# 실행 위치: Source DB 컨테이너 셸: PK 변경 실습용 SQL 위치
 cd /home/oracle/script/sql
 cat pk_update_employee_prepare.sql
+# 실행 위치: 위에서 지정한 DB 컨테이너 셸: SQL*Plus 실행
 sqlplus "soe/soe@orclpdb1" @pk_update_employee_prepare.sql
 
+# 실행 위치: Base Linux: 별도 터미널에서 demo_centos 진입
 docker exec -it demo_centos bash
+# 실행 위치: Kafka 컨테이너 셸: consumer는 별도 탭에서 실행
 /usr/local/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic SOE.EMPLOYEE --property print.key=true --timeout-ms 600000
 
+# 실행 위치: 앞에서 열어 둔 Source DB 컨테이너 셸 (/home/oracle/script/sql)
 cat pk_update_employee_run.sql
+# 실행 위치: 위에서 지정한 DB 컨테이너 셸: SQL*Plus 실행
 sqlplus "soe/soe@orclpdb1" @pk_update_employee_run.sql
 
+# 실행 위치: OGGBD Admin Client: Kafka consumer 탭이 아닌 KAF01 전용 탭
 shell vi /u02/Deployment/etc/conf/ogg/kaf01.props
 shell cat /u02/Deployment/etc/conf/ogg/kaf01.props
 shell cat /u02/Deployment/etc/conf/ogg/kaf01-pk-abend.props
+# 실행 위치: OGGBD Admin Client: 현재 KAF01 상태를 먼저 확인
 stop kaf01
-alter replicat kaf01, extseqno 4, extrba 3865
+# OGGBD Admin Client: 기록한 sequence/RBA를 대입한 뒤 한 줄만 실행한다.
+# alter replicat kaf01, extseqno <SEQUENCE>, extrba <RBA>
 start kaf01
 info all
 view report kaf01

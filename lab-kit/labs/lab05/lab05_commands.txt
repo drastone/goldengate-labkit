@@ -1,4 +1,10 @@
+# 한 번에 파일 전체를 붙여넣거나 셸 스크립트로 실행하지 않는다.
+# 본문에 따른 순서로 같은 실행 위치의 명령 블록만 복사한다.
+# 실행 위치: Base Linux: Source DB 컨테이너 진입
+
+# 실행 위치: Base Linux: 별도 터미널에서 demo_osrc_23ai 진입
 docker exec -it demo_osrc_23ai bash
+# 실행 위치: 위에서 지정한 DB 컨테이너 셸: SQL*Plus 실행
 sqlplus / as sysdba
 
 alter session set container=CDB$ROOT;
@@ -92,7 +98,9 @@ from dba_data_files
 where tablespace_name in ('SOE', 'OGG')
 order by tablespace_name;
 
+# 실행 위치: Base Linux: 별도 터미널에서 demo_otrg_23ai 진입
 docker exec -it demo_otrg_23ai bash
+# 실행 위치: 위에서 지정한 DB 컨테이너 셸: SQL*Plus 실행
 sqlplus / as sysdba
 
 alter session set container=CDB$ROOT;
@@ -176,6 +184,7 @@ from dba_sys_privs
 where grantee = 'OGG'
 order by privilege;
 
+# 실행 위치: Base Linux: SQL*Plus와 컨테이너 셸에서 나온 뒤 실행
 cd /home/oracle
 sh stopDocker.sh --rm
 sh create_docker.sh

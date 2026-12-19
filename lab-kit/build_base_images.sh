@@ -2,7 +2,8 @@
 set -eu
 
 LAB_HOME="${LAB_HOME:-$(CDPATH= cd "$(dirname "$0")" && pwd)}"
-DOCKER_IMAGES_DIR="${DOCKER_IMAGES_DIR:-$LAB_HOME/docker-images}"
+# The release's docker-images directory contains build assets, not a Git clone.
+DOCKER_IMAGES_DIR="${DOCKER_IMAGES_DIR:-$LAB_HOME/.build/docker-images}"
 DOCKER_IMAGES_URL="https://github.com/oracle/docker-images.git"
 DOCKER_IMAGES_COMMIT="39593868e0ecc4f78528bea39a0da1556e6d03c3"
 LOG_DIR="${LOG_DIR:-$LAB_HOME/logs}"
@@ -231,7 +232,12 @@ if [ -d "$DOCKER_IMAGES_DIR/.git" ]; then
   check_unexpected_media "$DOCKER_IMAGES_DIR/OracleDatabase/SingleInstance/dockerfiles/23.26.0/$(basename "$DB_MEDIA")"
   check_unexpected_media "$DOCKER_IMAGES_DIR/OracleGoldenGate/23/$(basename "$OGG_MEDIA")"
   check_unexpected_media "$DOCKER_IMAGES_DIR/OracleGoldenGate/23/$(basename "$DAA_MEDIA")"
-  if [ -n "$(git -C "$DOCKER_IMAGES_DIR" status --porcelain)" ]; then
+  if ! repo_status="$(GIT_OPTIONAL_LOCKS=0 git -C "$DOCKER_IMAGES_DIR" status --porcelain)"; then
+    echo "ERROR: cannot check Git status in $DOCKER_IMAGES_DIR"
+    echo "Check that the build user owns the clone and its .git directory."
+    exit 1
+  fi
+  if [ -n "$repo_status" ]; then
     echo "ERROR: uncommitted files exist in $DOCKER_IMAGES_DIR"
     echo "Restore or move those files before continuing."
     exit 1
@@ -249,6 +255,7 @@ if [ ! -d "$DOCKER_IMAGES_DIR/.git" ]; then
     echo "ERROR: path exists but is not a Git repository: $DOCKER_IMAGES_DIR"
     exit 1
   fi
+  mkdir -p "$(dirname "$DOCKER_IMAGES_DIR")"
   git clone "$DOCKER_IMAGES_URL" "$DOCKER_IMAGES_DIR"
 fi
 

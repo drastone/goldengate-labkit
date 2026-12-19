@@ -1,3 +1,7 @@
+# 한 번에 파일 전체를 붙여넣거나 셸 스크립트로 실행하지 않는다.
+# 본문에 따른 순서로 같은 실행 위치의 명령 블록만 복사한다.
+# 실행 위치: Base Linux: OSA/GGSA 실습 환경 기동
+
 cd /home/oracle
 df -h /mnt/d
 bash stopOSA.sh
@@ -5,8 +9,11 @@ docker stats --no-stream
 bash startOSA.sh
 docker stats --no-stream
 
+# 실행 위치: Source DB 컨테이너 셸: 호스트에서 실행하지 않음
 cd /home/oracle/script/osa/23ai
 pwd
 sh gen_0.sh 2
+# 실행 위치: OGGHUB Admin Client: C01 상태 확인
 stats extract c01 totalsonly soe.*
+# 실행 위치: OGGBD Admin Client: KAF01 상태 확인
 stats replicat kaf01 totalsonly soe.*

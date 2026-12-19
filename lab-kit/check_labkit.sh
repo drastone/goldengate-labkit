@@ -10,9 +10,11 @@ fi
 
 echo "==> Validate shell script syntax"
 shell_syntax_failures=0
+# Oracle source checkouts are build inputs, not Lab Kit scripts.
 for script in $(
   find . \
     \( -path './docker-data' -o -path './docker-images' -o -path './backup' \
+       -o -path './.build/docker-images' -o -path './.docker-images-build.*' \
        -o -path './backups' -o -path './logs' -o -path './.writer' \) -prune \
     -o -type f \( -name '*.sh' -o -name '*.bash' \) -print
 ); do

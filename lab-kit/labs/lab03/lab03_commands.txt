@@ -1,28 +1,39 @@
+# 한 번에 파일 전체를 붙여넣거나 셸 스크립트로 실행하지 않는다.
+# 본문에 따른 순서로 같은 실행 위치의 명령 블록만 복사한다.
+# 실행 위치: Windows PowerShell (관리자): WSL 기능을 활성화하고 재부팅
+
 Start-Process PowerShell -Verb RunAs
 dism.exe /online /enable-feature /featurename:Microsoft-Windows-Subsystem-Linux /all /norestart
 dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart
 shutdown /r /t 0
 
+# 실행 위치: Windows PowerShell (일반, 재부팅 후): WSL 업데이트
 wsl --update
 wsl --set-default-version 2
 wsl --status
 wsl --list --online
 
 curl.exe -fLO https://raw.githubusercontent.com/drastone/goldengate-labkit/main/setup.ps1
+# 실행 위치: Windows PowerShell: 설치 스크립트 확인; Y/YES일 때만 설치
 type .\setup.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
 
+# Oracle Linux (oracle 셸): 최초 계정 확인 후 PowerShell로 복귀
 whoami
 exit
 
+# Windows PowerShell: WSL 버전과 커널 확인
 wsl --list -v
 wsl -d OracleLinux_8_10 -- uname -r
 wsl -d OracleLinux_8_10
+# Oracle Linux 셸: WSL 명령으로 접속이 끝난 뒤 실행
 whoami
 cat /etc/os-release | grep -E '^(NAME|VERSION_ID)='
 
+# 실행 위치: Oracle Linux (oracle 셸): root 전환
 sudo -i
 whoami
+# 실행 위치: Oracle Linux (root 셸): 다음 EOF까지 한 블록으로 복사
 cat > /etc/wsl.conf <<'EOF'
 [boot]
 systemd=true
@@ -33,26 +44,41 @@ cat /etc/wsl.conf
 exit
 exit
 
+# Windows PowerShell: WSL을 종료하고 설정을 적용한 뒤 재접속
 wsl --shutdown
 wsl -d OracleLinux_8_10
+# Oracle Linux 셸: WSL 명령으로 접속이 끝난 뒤 실행
 whoami
 ps -p 1 -o comm=
 id oracle
 exit
 
+# Windows PowerShell: D 드라이브 이동을 선택했을 때만 실행
 wsl --list -v
+wsl -d OracleLinux_8_10 -- sha256sum /etc/wsl.conf
+# 이동 전 해시를 기록하고 나서 종료한다.
 wsl --shutdown
+# 실행 위치: Windows PowerShell: D 드라이브 이동을 선택했을 때만 실행
 New-Item -ItemType Directory -Force d:\wsl\backup
+# 실행 위치: Windows PowerShell: D 드라이브 이동을 선택했을 때만 실행
 New-Item -ItemType Directory -Force d:\wsl\oraclelinux_8_10
 wsl --export OracleLinux_8_10 d:\wsl\backup\OracleLinux_8_10.tar
 Get-Item d:\wsl\backup\OracleLinux_8_10.tar | Select-Object FullName, Length
-tar -tf d:\wsl\backup\OracleLinux_8_10.tar | Select-Object -First 5
+tar -tf d:\wsl\backup\OracleLinux_8_10.tar | Out-Null
+$LASTEXITCODE
+# 종료 코드 0과 오류 없음 확인. 이 검사가 실제 복원을 보장하지는 않는다.
+# 실행 위치: Windows PowerShell (삭제 주의): 성공한 내보내기·전체 TAR 검사와 백업을 확인한 뒤 한 줄만 실행
 wsl --unregister OracleLinux_8_10
+
+# Windows PowerShell: 등록 해제가 성공한 뒤 백업에서 가져오기
 wsl --import OracleLinux_8_10 d:\wsl\oraclelinux_8_10 d:\wsl\backup\OracleLinux_8_10.tar --version 2
 wsl --list -v
 Get-Item d:\wsl\oraclelinux_8_10\ext4.vhdx | Select-Object FullName, Length
+wsl -d OracleLinux_8_10 -- sha256sum /etc/wsl.conf
+# 이동 전과 해시가 다르면 백업을 보관하고 중단한다.
 wsl -d OracleLinux_8_10
 
+# Oracle Linux 셸: 이동 후 계정과 홈 확인
 ls -ld /home /home/oracle
 whoami
 getent passwd oracle
@@ -60,11 +86,14 @@ id oracle
 cd /home/oracle
 pwd
 
+# 실행 위치: Oracle Linux (root 셸): 기본 도구 설치
 yum install -y unzip git jq curl yum-utils openssh-server
 systemctl enable --now sshd
 systemctl is-enabled sshd && systemctl is-active sshd
 
+# 실행 위치: Oracle Linux (root 셸): Docker 저장소 등록
 yum-config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
+# 실행 위치: Oracle Linux (root 셸): Docker Engine과 Compose 설치
 yum install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 systemctl enable --now docker
 docker --version && docker compose version && systemctl is-active docker

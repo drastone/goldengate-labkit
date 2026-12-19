@@ -1,24 +1,6 @@
-mkdir tmp2
-cd tmp2
-unzip ../pkg/213000_fbo_ggs_Linux_x64_Oracle_services_shiphome.zip
+# 한 번에 파일 전체를 붙여넣거나 셸 스크립트로 실행하지 않는다.
+# 본문에 따른 순서로 같은 실행 위치의 명령 블록만 복사한다.
+# 실행 위치: Base Linux: 현재 Lab Kit의 MSA 컨테이너 확인
 
-mkdir /home/oracle/msaInventory
-cat /home/oracle/msaInventory/oraInst.loc
-
-cd /home/oracle/tmp2/fbo_ggs_Linux_x64_Oracle_services_shiphome/Disk1/
-sed -i 's|INSTALL_OPTION=|INSTALL_OPTION=ora21c|g' ./response/oggcore.rsp
-sed -i 's|SOFTWARE_LOCATION=|SOFTWARE_LOCATION=/home/oracle/oggmsa/ogg213|g' ./response/oggcore.rsp
-RSP_FILE=/home/oracle/tmp2/fbo_ggs_Linux_x64_Oracle_services_shiphome/Disk1/response/oggcore.rsp
-./runInstaller -invPtrLoc /home/oracle/msaInventory/oraInst.loc -responseFile "$RSP_FILE" -silent
-
-cd /home/oracle/oggmsa/ogg213/bin
-./oggca.sh -responseFile /home/oracle/msa/source/oggca.rsp -silent
-./oggca.sh -responseFile /home/oracle/msa/target/oggca.rsp -silent
-
-cd /home/oracle/oggmsa/oggSM/bin
-export OGG_HOME=/home/oracle/oggmsa/ogg213
-export DEPLOYMENT_HOME=/home/oracle/oggmsa/oggSM
-export OGG_ETC_HOME=/home/oracle/oggmsa/oggSM/etc
-export OGG_VAR_HOME=/home/oracle/oggmsa/oggSM/var
-./startSM.sh
-netstat -antup | grep LISTEN | grep 55
+# 예전 21c 직접 설치 명령은 현재 26ai Lab Kit의 실행 절차가 아니므로 복사하지 않는다.
+docker ps --filter name=demo_ogg_23ai --filter name=demo_oggbd_23ai --format "table {{.Names}} | {{.Status}} | {{.Ports}}"

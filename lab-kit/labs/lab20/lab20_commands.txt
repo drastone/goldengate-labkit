@@ -1,4 +1,10 @@
+# 한 번에 파일 전체를 붙여넣거나 셸 스크립트로 실행하지 않는다.
+# 본문에 따른 순서로 같은 실행 위치의 명령 블록만 복사한다.
+# 실행 위치: Base Linux: Data Fabric 실습 환경 초기화
+
 uname -n
 cd /home/oracle/labs/lab20
+# 실행 위치: Base Linux (초기화 주의): 기존 CDC를 중지하고 Fabric 실습 경로를 준비
 sh lab20_init.sh
+# Base Linux (lab20): 초기화 이후 상태를 다시 볼 때만 실행
 sh show_lab20_status.sh

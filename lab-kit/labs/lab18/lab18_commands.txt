@@ -1,7 +1,18 @@
+# 한 번에 파일 전체를 붙여넣거나 셸 스크립트로 실행하지 않는다.
+# 본문에 따른 순서로 같은 실행 위치의 명령 블록만 복사한다.
+# 실행 위치: Base Linux: OSA를 내리고 Target DB·ORDS를 포함한 기본 Lab 기동
+
+cd /home/oracle
+bash stopOSA.sh
+sh startDocker.sh
+
+# Base Linux: Target DB·ORDS가 준비된 뒤 앱 초기화
 cd /home/oracle/labs/lab18
 sh lab18_init.sh
 
+# 실행 위치: Base Linux: 별도 터미널에서 demo_otrg_23ai 진입
 docker exec -it demo_otrg_23ai bash
+# 실행 위치: 위에서 지정한 DB 컨테이너 셸: SQL*Plus 실행
 sqlplus soe/soe@orclpdb1
 
 desc soe.INS2_CHURN_FP_CARE
@@ -48,6 +59,7 @@ end;
 exit
 exit
 
+# 실행 위치: Base Linux (lab18): SQL*Plus 및 Target 컨테이너 셸에서 나온 뒤 실행
 sh show_churn_candidate_care_url.sh
 
 uname -n
@@ -60,7 +72,9 @@ vi ai_llm_provider.conf
 sh show_ai_llm_provider_config.sh
 sh setup_ai_llm_provider.sh
 
+# 실행 위치: Base Linux: 별도 터미널에서 demo_otrg_23ai 진입
 docker exec -it demo_otrg_23ai bash
+# 실행 위치: 위에서 지정한 DB 컨테이너 셸: SQL*Plus 실행
 sqlplus soe/soe@orclpdb1
 
 set lines 220 pages 80 long 10000 longchunksize 10000
@@ -91,3 +105,11 @@ select source_cust_id,
 from ins2_churn_llm_result
 order by updated_at desc
 fetch first 5 rows only;
+
+# 선택 실습: 새 거래를 발생시킬 때 Base Linux에서 Source 컨테이너 열기
+# 실행 위치: Base Linux: 별도 터미널에서 demo_osrc_23ai 진입
+docker exec -it demo_osrc_23ai bash
+# Source DB 컨테이너 셸
+cd /home/oracle/script/osa/23ai
+sh gen_base.sh 20 1
+exit
