@@ -17,5 +17,8 @@ ls -ld /u02/Deployment/etc/conf/ogg
 ls -1 /u02/Deployment/etc/conf/ogg/
 exit
 
-# Base Linux terminal: preview the Distribution Path command; do not execute it
-docker exec demo_ogg_23ai cat /u01/ogg/scripts/obey/add_dpkaf01.oby
+# Existing ogg shell in demo_ogg_23ai: read the OBEY file; do not execute it
+cat /u01/ogg/scripts/obey/add_dpkaf01.oby
+
+# Only if that shell was closed, use Base Linux instead:
+# docker exec demo_ogg_23ai cat /u01/ogg/scripts/obey/add_dpkaf01.oby

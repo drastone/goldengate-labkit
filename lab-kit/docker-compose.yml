@@ -12,6 +12,8 @@ volumes:
   demo_mysql_data:
   demo_myheat_data:
 
+x-lab-container-prompt: &lab_container_prompt 'PS1=[\u@$${LAB_CONTAINER_NAME} $$(dir=$${PWD##*/}; printf "%s" "$${dir:-/}")]\$$ '
+
 services:
   oracle_src_23ai:
     container_name: demo_osrc_23ai
@@ -32,6 +34,8 @@ services:
         reservations:
           memory: 2G          # 최소 보장 메모리 2GB
     environment:
+      - LAB_CONTAINER_NAME=demo_osrc_23ai
+      - *lab_container_prompt
       - ORACLE_ALLOW_REMOTE=true
       - ORACLE_PASSWORD=WElcome1234##
       #- ORACLE_SID=EAST
@@ -79,6 +83,8 @@ services:
         reservations:
           memory: 2G          # 최소 보장 메모리 2GB
     environment:
+      - LAB_CONTAINER_NAME=demo_otrg_23ai
+      - *lab_container_prompt
       - ORACLE_ALLOW_REMOTE=true
       - ORACLE_PASSWORD=WElcome1234##
       #- ORACLE_SID=EAST
@@ -121,6 +127,8 @@ services:
       context: ./oracle/
       dockerfile: DockerfileOGG23ai
     environment:
+      - LAB_CONTAINER_NAME=demo_ogg_23ai
+      - *lab_container_prompt
       - OGG_ADMIN=oggadmin
       - OGG_ADMIN_PWD=WElcome1234##
       - OGG_DEPLOYMENT=OGGHUB
@@ -150,6 +158,8 @@ services:
       context: ./oracle/
       dockerfile: DockerfileOGGBD23ai
     environment:
+      - LAB_CONTAINER_NAME=demo_oggbd_23ai
+      - *lab_container_prompt
       - OGG_ADMIN=oggadmin
       - OGG_ADMIN_PWD=WElcome1234##
       - OGG_DEPLOYMENT=OGGBD
@@ -186,7 +196,9 @@ services:
         reservations:
           memory: 4G
     #command: sh -c "rm -rf /run/nologin"
-    #environment:
+    environment:
+      - LAB_CONTAINER_NAME=demo_centos
+      - *lab_container_prompt
       #- ORACLE_ALLOW_REMOTE=true
       #- ORACLE_SID=EAST
     ports:
