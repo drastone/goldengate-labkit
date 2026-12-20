@@ -60,9 +60,10 @@ info kaf01 detail
 start kaf01
 info kaf01
 
-# 실행 위치: Base Linux: 별도 터미널에서 demo_osrc_23ai 진입
-docker exec -it demo_osrc_23ai bash
-# 실행 위치: Source DB 컨테이너 셸: PK 변경 실습용 SQL 위치
+# 실행 위치: 기존 Source DB 창(Terminal A)의 demo_osrc_23ai 셸
+# SQL> 상태라면 앞 실습의 트랜잭션을 마친 뒤 exit로 SQL*Plus만 종료한다.
+# Source 컨테이너 셸을 닫았을 때만 Base Linux에서 다음 명령으로 다시 접속한다.
+# docker exec -it demo_osrc_23ai bash
 cd /home/oracle/script/sql
 cat pk_update_employee_prepare.sql
 # 실행 위치: 위에서 지정한 DB 컨테이너 셸: SQL*Plus 실행
