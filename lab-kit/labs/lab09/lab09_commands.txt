@@ -7,10 +7,11 @@ docker exec -it demo_centos bash
 ss -ltn | grep ':9092 '
 kafka-topics.sh --bootstrap-server localhost:9092 --list
 
-# 실행 위치: Base Linux: Admin Client 실행
+# OGGHUB가 표시된 기존 Admin Client 창을 먼저 사용한다.
+# 해당 창이 없을 때만 Base Linux에서 Admin Client를 열고 한 번 접속한다.
 docker exec -it -u ogg demo_ogg_23ai adminclient
-# 실행 위치: Admin Client: 접속 후 다음 OGG 명령을 실행
 connect http://localhost as oggadmin !
+# 실행 위치: OGGHUB Admin Client: 이미 접속해 있으면 여기부터 실행한다.
 info distpath all
 alter credentialstore add user oggadmin password WElcome1234## alias oggbd_admin domain OracleGoldenGate
 shell cat /u01/ogg/scripts/obey/add_dpkaf01.oby
@@ -19,10 +20,11 @@ start distpath dpkaf01
 info distpath all
 info distpath dpkaf01
 
-# 실행 위치: Base Linux: Admin Client 실행
+# OGGBD가 표시된 기존 Admin Client 창을 먼저 사용한다.
+# 해당 창이 없을 때만 Base Linux에서 Admin Client를 열고 한 번 접속한다.
 docker exec -it -u ogg demo_oggbd_23ai adminclient
-# 실행 위치: Admin Client: 접속 후 다음 OGG 명령을 실행
 connect http://localhost as oggadmin !
+# 실행 위치: OGGBD Admin Client: 이미 접속해 있으면 여기부터 실행한다.
 shell ls -l /u02/Deployment/etc/conf/ogg/kaf01*
 shell cat /u02/Deployment/etc/conf/ogg/kaf01.prm
 shell cat /u02/Deployment/etc/conf/ogg/kaf01.props
