@@ -204,6 +204,8 @@ next
 next
 n
 n
+exit
+# Logdump만 종료하고 GoldenGate 컨테이너의 ogg 셸은 SAM 확인에 쓰도록 열어 둔다.
 
 # Target DB SOE SQL*Plus terminal: create the DW target table
 show user
@@ -311,8 +313,9 @@ commit;
 delete from soe.employee where id = 990006;
 commit;
 
-# Base Linux terminal: inspect the generated SAM file without closing Admin Client
-docker exec demo_ogg_23ai cat /u02/Deployment/var/lib/data/employee.sam
+# Logdump에 사용한 GoldenGate 컨테이너의 ogg 셸: SAM 파일 확인
+# 컨테이너 셸을 닫았을 때만 호스트에서 실행: docker exec demo_ogg_23ai cat /u02/Deployment/var/lib/data/employee.sam
+cat /u02/Deployment/var/lib/data/employee.sam
 
 # Admin Client terminal: remove only the temporary TXT01 Extract
 stop TXT01
