@@ -5,11 +5,17 @@
 # Base Linux terminal: confirm the DAA runtime containers
 docker stats --no-stream
 
-# Confirm the DAA runtime and deployment configuration directories
-docker exec demo_oggbd_23ai sh -lc 'printf "OGG_HOME=%s\n" "$OGG_HOME"; ls -ld /u01/ogg /u02/Deployment/etc/conf/ogg'
+# Base Linux terminal: open the OGGBD container shell
+docker exec -it demo_oggbd_23ai bash
 
-# Confirm the Kafka Replicat files that Chapter 8 will inspect and use
-docker exec demo_oggbd_23ai sh -lc 'ls -1 /u02/Deployment/etc/conf/ogg/'
+# OGGBD container shell: confirm the runtime and configuration directories
+echo "$OGG_HOME"
+ls -ld /u01/ogg
+ls -ld /u02/Deployment/etc/conf/ogg
 
-# Preview the Chapter 8 Distribution Path command; do not execute it yet
+# Same OGGBD shell: list the Kafka Replicat files and return to Base Linux
+ls -1 /u02/Deployment/etc/conf/ogg/
+exit
+
+# Base Linux terminal: preview the Distribution Path command; do not execute it
 docker exec demo_ogg_23ai cat /u01/ogg/scripts/obey/add_dpkaf01.oby
