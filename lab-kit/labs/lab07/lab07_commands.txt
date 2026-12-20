@@ -322,6 +322,7 @@ stop TXT01
 unregister extract TXT01 database
 delete extract TXT01
 
-# Base Linux terminal: remove temporary lab files
-docker exec demo_ogg_23ai rm -f /u02/Deployment/var/lib/data/employee.sam
-docker exec demo_ogg_23ai rm -f /u02/Deployment/etc/conf/ogg/txt01.prm
+# SAM을 확인한 GoldenGate 컨테이너의 ogg 셸: TXT01 삭제 후 실습 파일 정리
+rm -f /u02/Deployment/var/lib/data/employee.sam
+rm -f /u02/Deployment/etc/conf/ogg/txt01.prm
+# ogg 셸을 닫았을 때만: Base Linux에서 각각 docker exec demo_ogg_23ai를 앞에 붙여 실행
