@@ -19,10 +19,12 @@ docker compose --env-file .env -f docker-compose.kafka-iceberg-writer.yml up -d 
 # 실행 위치: Base Linux: SQL*Plus 및 Source 컨테이너 셸이 아닌 호스트에서 실행
 docker logs --tail 80 demo_kafka_iceberg_writer
 
-# 실행 위치: Base Linux: 별도 터미널에서 demo_osrc_23ai 진입
-docker exec -it demo_osrc_23ai bash
-# 실행 위치: 위에서 지정한 DB 컨테이너 셸: SQL*Plus 실행
+# 실행 위치: 기존 Source DB 창(Terminal A)
+# Source 컨테이너 셸을 닫았을 때만 Base Linux에서 다음 명령으로 다시 접속한다.
+# docker exec -it demo_osrc_23ai bash
+# Source 셸에서만 SQL*Plus에 접속한다. 이미 SOE로 접속한 SQL>이면 이 줄은 건너뛴다.
 sqlplus soe/soe@orclpdb1
+# 실행 위치: Source DB에서 SOE로 접속한 SQL*Plus의 SQL>
 insert into soe.employee
 values (
   920,
