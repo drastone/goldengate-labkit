@@ -40,8 +40,8 @@ bash copy_app101_to_windows.sh
 # App 101과 Supporting Objects를 설치한 뒤 기존 Target 창(Terminal B)을 사용한다.
 # Target SQL*Plus에 SOE로 접속 중이라면 exit로 SQL*Plus만 종료한다.
 # 창을 닫았을 때만 Base Linux에서 docker exec -it demo_otrg_23ai bash
-# 실행 위치: Target 컨테이너 셸. 비밀번호는 프롬프트에서 입력한다.
-sqlplus ggadmin@orclpdb1
+# 실행 위치: Target 컨테이너 셸. 개인 Lab Kit의 기본 실습 비밀번호를 사용한다.
+sqlplus ggadmin/WElcome1234##@orclpdb1
 
 # 실행 위치: Target GGADMIN의 SQL*Plus (SQL>)
 SELECT keya, keyb, keyc, gubun1, gubun2, gubun3
