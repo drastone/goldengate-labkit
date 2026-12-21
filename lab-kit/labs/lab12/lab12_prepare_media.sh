@@ -5,7 +5,7 @@ set -Eeuo pipefail
 LAB12_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${LAB12_DIR}/lab12_common.sh"
 
-lab12_begin_stage "lab12-prepare-media"
+lab12_begin_stage "apex-ords-prepare-media"
 
 PKG_DIR="${PKG_DIR:-${LAB_HOME}/oracle/pkg}"
 APEX_FILE="apex_26.1.zip"
@@ -15,7 +15,7 @@ ORDS_SHA1="290626c955d153602d7e9fe5c78978a86051b414"
 
 fail_missing_media() {
   lab12_log "ERROR: required Oracle media was not found: $1"
-  lab12_log "ERROR: Chapter 3 check_labkit.sh must pass before Chapter 12 setup."
+  lab12_log "ERROR: Chapter 3 check_labkit.sh must pass before APEX/ORDS setup."
   return 1
 }
 

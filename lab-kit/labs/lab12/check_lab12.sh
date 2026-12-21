@@ -5,7 +5,7 @@ set -Eeuo pipefail
 LAB12_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${LAB12_DIR}/lab12_common.sh"
 
-lab12_begin_stage "check-lab12"
+lab12_begin_stage "check-apex-ords"
 
 APEX_EXPECTED_VERSION="${APEX_EXPECTED_VERSION:-26.1.0}"
 ORDS_EXPECTED_VERSION_PATTERN="${ORDS_EXPECTED_VERSION_PATTERN:-26.2.3}"
@@ -107,7 +107,7 @@ lab12_log "OK: host-published ORDS endpoint: http://127.0.0.1:${HOST_ORDS_PORT}/
 workspace_count="$(lab12_apex_workspace_count "${APEX_WORKSPACE_NAME}")"
 if [ "${workspace_count:-0}" -eq 0 ]; then
   lab12_log "ERROR: APEX workspace ${APEX_WORKSPACE_NAME} was not found."
-  lab12_log "ERROR: run lab12_configure_workspace.sh or rerun lab12_init.sh."
+  lab12_log "ERROR: run lab12_configure_workspace.sh or rerun /home/oracle/labs/lab13/lab13_init.sh."
   exit 1
 else
   workspace_user_state="$(lab12_apex_workspace_user_state "${APEX_WORKSPACE_NAME}" "${APEX_WORKSPACE_ADMIN}")"

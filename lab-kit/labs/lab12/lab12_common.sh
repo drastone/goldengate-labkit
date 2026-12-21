@@ -90,7 +90,7 @@ lab12_require_command() {
 lab12_require_running_container() {
   if ! docker ps --format '{{.Names}}' | grep -qx "${TARGET_DB_CONTAINER}"; then
     lab12_log "ERROR: ${LAB12_ROLE} DB container is not running: ${TARGET_DB_CONTAINER}"
-    lab12_log "ERROR: run /home/oracle/startDocker.sh before Chapter 12 setup."
+    lab12_log "ERROR: run /home/oracle/startDocker.sh before APEX/ORDS setup."
     return 1
   fi
 }

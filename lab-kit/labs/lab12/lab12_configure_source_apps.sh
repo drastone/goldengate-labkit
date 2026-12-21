@@ -8,7 +8,7 @@ HOST_ORDS_PORT="${HOST_ORDS_PORT:-35080}"
 LAB12_ROLE="${LAB12_ROLE:-source}"
 source "${LAB12_DIR}/lab12_common.sh"
 
-lab12_begin_stage "lab12-configure-source-apps"
+lab12_begin_stage "configure-source-apps"
 
 SOURCE_APP_DIR="${SOURCE_APP_DIR:-${LAB12_DIR}/apps}"
 SOURCE_APP_CONTAINER_DIR="/home/oracle/labs/lab12/apps"

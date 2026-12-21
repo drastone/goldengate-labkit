@@ -45,8 +45,9 @@ OK: lab12-reset completed.
 log는 `/home/oracle/logs/lab12`에 기록된다. `ERROR`가 출력되면 임의로
 `DROP USER`를 실행하지 말고 안내된 log를 먼저 확인한다.
 
-초기화가 완료되면 12장 환경을 다시 설치하고 검증한다.
+초기화가 완료되면 13장의 명령으로 APEX/ORDS를 다시 설치하고 검증한다.
 
 ```bash
-bash lab12_init.sh
+cd /home/oracle/labs/lab13
+bash lab13_init.sh
 ```

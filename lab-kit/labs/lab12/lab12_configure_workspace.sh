@@ -5,7 +5,7 @@ set -Eeuo pipefail
 LAB12_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${LAB12_DIR}/lab12_common.sh"
 
-lab12_begin_stage "lab12-configure-workspace"
+lab12_begin_stage "configure-apex-workspace"
 
 APEX_EXPECTED_VERSION="${APEX_EXPECTED_VERSION:-26.1.0}"
 APEX_WORKSPACE_NAME="${APEX_WORKSPACE_NAME:-OGG}"

@@ -5,7 +5,7 @@ set -Eeuo pipefail
 LAB12_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${LAB12_DIR}/lab12_common.sh"
 
-lab12_begin_stage "lab12-install-ords"
+lab12_begin_stage "install-ords"
 
 ORDS_ARCHIVE="/home/oracle/pkg/ords-26.2.3.237.1104.zip"
 ORDS_HOME="/home/oracle/ords"
@@ -24,7 +24,7 @@ lab12_require_running_container
 if ! lab12_find_ords_java_home >/dev/null 2>&1; then
   if [ ! -f "${JDK_HOST_RPM}" ]; then
     lab12_log "ERROR: Oracle JDK 21 RPM is not staged: ${JDK_HOST_RPM}"
-    lab12_log "ERROR: prepare the Chapter 3 download before running Chapter 12 setup."
+    lab12_log "ERROR: prepare the Chapter 3 download before running APEX/ORDS setup."
     exit 1
   fi
 

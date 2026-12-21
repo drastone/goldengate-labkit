@@ -142,14 +142,14 @@ require_prerequisites() {
     sed -n 's/^[[:space:]]*APEX_STATE=//p' | tail -1)"
   case "${apex_state}" in
     *'|VALID') log "OK: APEX ${apex_state}" ;;
-    '') fail "APEX is not installed in ${TARGET_PDB}. Run lab12_init.sh first." ;;
+    '') fail "APEX is not installed in ${TARGET_PDB}. Run bash /home/oracle/labs/lab13/lab13_init.sh first." ;;
     *) fail "APEX registry state is not VALID: ${apex_state}" ;;
   esac
 
   workspace_count="$(sql_sys "select 'WORKSPACE_COUNT=' || count(*) from apex_workspaces where upper(workspace) = upper('${APEX_WORKSPACE_NAME}');" |
     sed -n 's/^[[:space:]]*WORKSPACE_COUNT=//p' | tail -1)"
   [ "${workspace_count:-0}" -eq 1 ] ||
-    fail "APEX workspace ${APEX_WORKSPACE_NAME} is not ready. Run lab12_init.sh first."
+    fail "APEX workspace ${APEX_WORKSPACE_NAME} is not ready. Run bash /home/oracle/labs/lab13/lab13_init.sh first."
   log "OK: APEX workspace ${APEX_WORKSPACE_NAME}"
 
   theme_source_count="$(application_count "${THEME_SOURCE_APP_ID}")"

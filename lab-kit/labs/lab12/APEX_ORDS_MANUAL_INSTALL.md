@@ -18,19 +18,19 @@ ls -lh /home/oracle/oracle/pkg/apex_26.1.zip
 ls -lh /home/oracle/oracle/pkg/ords-26.2.3.237.1104.zip
 ```
 
-3장에서 파일을 준비한 뒤 `create_docker.sh`로 새 환경을 만들었다면 두 ZIP은 Target DB image의 `/home/oracle/pkg`에도 포함되어 있다. 과거 Lab Kit으로 이미 만든 container를 재사용하거나 container 안에 파일이 없는 경우까지 처리하기 위해 수동 설치를 시작하기 전에 `lab12_prepare_media.sh`로 host 파일의 digest를 다시 확인하고 필요한 파일만 Target DB container로 복사한다. 전체 자동 설치를 수행하는 `lab12_init.sh`는 이 수동 절차에서는 실행하지 않는다.
+3장에서 파일을 준비한 뒤 `create_docker.sh`로 새 환경을 만들었다면 두 ZIP은 Target DB image의 `/home/oracle/pkg`에도 포함되어 있다. 과거 Lab Kit으로 이미 만든 container를 재사용하거나 container 안에 파일이 없는 경우까지 처리하기 위해 수동 설치를 시작하기 전에 `lab12_prepare_media.sh`로 host 파일의 digest를 다시 확인하고 필요한 파일만 Target DB container로 복사한다. 13장의 자동 설치 명령인 `bash lab13_init.sh`는 이 수동 절차에서는 실행하지 않는다.
 
 ```text
 [root@DESKTOP-4F78VMG oracle]# cd /home/oracle/labs/lab12
 [root@DESKTOP-4F78VMG lab12]# bash lab12_prepare_media.sh
-[2026-11-05 14:40:10] ==> START: lab12-prepare-media
+[2026-11-05 14:40:10] ==> START: apex-ords-prepare-media
 OK: sha256sum /home/oracle/oracle/pkg/apex_26.1.zip
 OK: sha1sum /home/oracle/oracle/pkg/ords-26.2.3.237.1104.zip
 ...
-[2026-11-05 14:40:12] OK: lab12-prepare-media completed.
+[2026-11-05 14:40:12] OK: apex-ords-prepare-media completed.
 ```
 
-`OK: lab12-prepare-media completed.`가 표시되면 APEX 수동 설치를 시작한다. 여기서 중요한 점은 APEX를 CDB root가 아니라 `ORCLPDB1`에 설치한다는 것이다.
+`OK: apex-ords-prepare-media completed.`가 표시되면 APEX 수동 설치를 시작한다. 여기서 중요한 점은 APEX를 CDB root가 아니라 `ORCLPDB1`에 설치한다는 것이다.
 
 ```bash
 docker exec -it demo_otrg_23ai bash

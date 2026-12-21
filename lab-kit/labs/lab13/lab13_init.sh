@@ -13,7 +13,7 @@ set -Eeuo pipefail
 LAB13_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LAB_HOME="${LAB_HOME:-$(cd "${LAB13_DIR}/../.." && pwd)}"
 LAB_LOGGING="${LAB_HOME}/troubleshooting/scripts/lab_init_logging.sh"
-LAB12_INIT="${LAB12_INIT:-${LAB13_DIR}/../lab12/lab12_init.sh}"
+APEX_ORDS_INIT="${APEX_ORDS_INIT:-${LAB12_INIT:-${LAB_HOME}/apex-ords/init_apex_ords.sh}}"
 MODE="${1:-base}"
 
 case "${MODE}" in
@@ -30,7 +30,7 @@ case "${MODE}" in
     ;;
 esac
 
-for file in "${LAB_LOGGING}" "${LAB12_INIT}"; do
+for file in "${LAB_LOGGING}" "${APEX_ORDS_INIT}"; do
   if [ ! -f "${file}" ]; then
     echo "ERROR: required Chapter 13 component is missing: ${file}" >&2
     exit 1
@@ -79,7 +79,7 @@ docker ps --format '{{.Names}}' | while IFS= read -r name; do
 done
 
 echo
-echo "Start Source and Target databases for the Chapter 12 prerequisite."
+echo "Start Source and Target databases for APEX/ORDS."
 docker start demo_osrc_23ai demo_otrg_23ai >/dev/null
 for container in demo_osrc_23ai demo_otrg_23ai; do
   for attempt in $(seq 1 60); do
@@ -99,7 +99,7 @@ echo
 echo "Prepare Oracle APEX/ORDS prerequisites."
 # Keep separate latest.log links for the chapter and the shared installer.
 LAB12_LOG_DIR="${LAB_INIT_LOG_DIR}/apex-ords" \
-  LAB12_LOG_ROOT="${LAB_INIT_LOG_DIR}" bash "${LAB12_INIT}" "$@"
+  LAB12_LOG_ROOT="${LAB_INIT_LOG_DIR}" bash "${APEX_ORDS_INIT}" "$@"
 
 if [ "${MODE}" = migration ]; then
   echo
