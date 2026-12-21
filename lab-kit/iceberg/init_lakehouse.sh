@@ -129,7 +129,7 @@ if [ ! -x "${START_LAKEHOUSE}" ]; then
   exit 1
 fi
 
-echo "==> Chapter 9 Lakehouse initialization"
+echo "==> Lakehouse initialization"
 echo "INFO: Start only MinIO and Iceberg REST Catalog."
 echo "INFO: Trino remains optional to reduce memory usage."
 echo "INFO: Kafka-Iceberg writer remains stopped until the writer step."
@@ -157,5 +157,5 @@ else
   echo "NEXT: Continue with the Kafka-Iceberg Writer setup in this chapter."
 fi
 
-echo "OK: Chapter 9 Lakehouse initialization completed."
+echo "OK: Lakehouse initialization completed."
 lab_init_log_finish
