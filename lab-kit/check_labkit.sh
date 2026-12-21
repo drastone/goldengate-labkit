@@ -85,6 +85,7 @@ check_build_context_executable "troubleshooting/scripts/ensure_apex_static_path.
 check_build_context_executable "troubleshooting/scripts/lab_init_logging.sh"
 check_build_context_executable "troubleshooting/scripts/refresh_apex_demo_accounts.sh"
 check_build_context_executable "apex-ords/init_apex_ords.sh"
+check_build_context_executable "apex-ords/check_apex_ords.sh"
 check_build_context_executable "labs/lab12/lab12_common.sh"
 check_build_context_executable "labs/lab12/lab12_setup_db.sh"
 check_build_context_executable "labs/lab12/lab12_configure_source_apps.sh"

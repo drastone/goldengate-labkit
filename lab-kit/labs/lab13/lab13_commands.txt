@@ -10,10 +10,10 @@ cat ../lab12/lab12_prepare_media.sh
 cat ../lab12/lab12_install_apex.sh
 cat ../lab12/lab12_install_ords.sh
 cat ../lab12/lab12_configure_workspace.sh
-cat ../lab12/check_lab12.sh
 
-# 실행 위치: Base Linux (lab13): 공유 점검 스크립트로 Target 로그 확인
-LAB12_LOG_DIR=/home/oracle/logs/lab13/target bash ../lab12/check_lab12.sh
+# 기본 확인: lab13_init.sh 출력에서 Target ORDS 응답과 OGG.GGADMIN 역할 확인
+# 선택 재점검: Base Linux (lab13)에서 Target만 다시 점검할 때 실행
+bash ../../apex-ords/check_apex_ords.sh
 
 ls -ltr /home/oracle/logs/lab13
 ls -ltr /home/oracle/logs/lab13/{source,target}
