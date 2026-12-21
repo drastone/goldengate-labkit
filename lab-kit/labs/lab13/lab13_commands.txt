@@ -33,6 +33,6 @@ cat ../lab12/remove_apex.sh
 cat ../lab12/lab12_reset.sh
 
 ls -lh /home/oracle/oracle/pkg/f101_ogg_console.sql
-cat ../lab12/copy_app101_to_windows.sh
-# 실행 위치: Base Linux: App 101 파일을 Windows로 복사; 이후 브라우저에서 수동 import
-bash ../lab12/copy_app101_to_windows.sh
+# 실행 위치: 기존 Base Linux lab13 창: 파일을 복사한 뒤 브라우저에서 수동 import
+cat copy_app101_to_windows.sh
+bash copy_app101_to_windows.sh
