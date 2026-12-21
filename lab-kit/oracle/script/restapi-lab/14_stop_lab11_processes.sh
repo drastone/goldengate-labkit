@@ -68,5 +68,5 @@ stop_process replicats DW01
 stop_process extracts CR01
 stop_process extracts CW01
 
-echo "==> Chapter 11 process status"
+echo "==> process status"
 sh ./00_info_all.sh
