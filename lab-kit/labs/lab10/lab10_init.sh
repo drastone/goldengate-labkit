@@ -12,6 +12,13 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LAB_HOME="${LAB_HOME:-$(cd "${SCRIPT_DIR}/../.." && pwd)}"
+LAKEHOUSE_INIT="${LAB_HOME}/iceberg/init_lakehouse.sh"
 
-LAB_LOG_NAME=lab10 LAB_LOG_STAGE=lab10-init \
-  bash "${SCRIPT_DIR}/../lab09/lab09_init.sh" "$@"
+if [ ! -x "${LAKEHOUSE_INIT}" ]; then
+  echo "ERROR: Lakehouse initialization helper missing or not executable: ${LAKEHOUSE_INIT}" >&2
+  echo "Download and extract the Lab Kit matching this lab, then rerun sh lab10_init.sh." >&2
+  exit 1
+fi
+
+LAB_HOME="${LAB_HOME}" LAB_LOG_NAME=lab10 LAB_LOG_STAGE=lab10-init \
+  bash "${LAKEHOUSE_INIT}" "$@"
