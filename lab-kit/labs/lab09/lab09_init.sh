@@ -54,6 +54,62 @@ wait_for_url() {
   return 1
 }
 
+wait_for_minio() {
+  local attempt
+
+  for attempt in $(seq 1 18); do
+    # The temporary server used by Bitnami also answers the health endpoint.
+    if docker exec demo_minio sh -c 'test "$(cat /proc/1/comm)" = minio' >/dev/null 2>&1 &&
+       curl --max-time 5 -fsS http://127.0.0.1:38900/minio/health/live >/dev/null 2>&1; then
+      echo "OK: MinIO is ready: http://127.0.0.1:38900/minio/health/live"
+      return 0
+    fi
+    sleep 5
+  done
+
+  echo "ERROR: MinIO did not finish startup. Check docker logs --tail 80 demo_minio." >&2
+  return 1
+}
+
+ensure_minio_bucket() (
+  local mc_config_dir
+  local -a mc
+
+  # Bitnami initializes /.mc as its service user. Keep the lab client's config separate.
+  if ! mc_config_dir=$(docker exec demo_minio mktemp -d /tmp/labkit-minio-mc.XXXXXXXX); then
+    echo "ERROR: Could not create a temporary Lab Kit MinIO client configuration." >&2
+    exit 1
+  fi
+  trap 'docker exec demo_minio rm -rf -- "${mc_config_dir}" >/dev/null 2>&1 || true' EXIT
+  mc=(docker exec demo_minio "${MINIO_MC}" --config-dir "${mc_config_dir}")
+
+  if ! "${mc[@]}" alias set lab http://127.0.0.1:9000 \
+    "${MINIO_ROOT_USER}" "${MINIO_ROOT_PASSWORD}" >/dev/null 2>&1; then
+    echo "ERROR: MinIO client could not connect to the local server." >&2
+    exit 1
+  fi
+
+  if "${mc[@]}" stat "lab/${MINIO_BUCKET}" >/dev/null 2>&1; then
+    echo "OK: Required MinIO bucket already exists: ${MINIO_BUCKET}"
+  else
+    echo "INFO: Required MinIO bucket was not found: ${MINIO_BUCKET}"
+    echo "==> Create MinIO bucket: ${MINIO_BUCKET}"
+    if ! "${mc[@]}" mb "lab/${MINIO_BUCKET}" >/dev/null 2>&1; then
+      echo "ERROR: MinIO bucket could not be created: ${MINIO_BUCKET}" >&2
+      echo "Check the MinIO log: docker logs --tail 80 demo_minio" >&2
+      exit 1
+    fi
+    echo "OK: MinIO bucket was created: ${MINIO_BUCKET}"
+  fi
+
+  if "${mc[@]}" stat "lab/${MINIO_BUCKET}" >/dev/null 2>&1; then
+    echo "OK: MinIO bucket is ready: ${MINIO_BUCKET}"
+  else
+    echo "ERROR: MinIO bucket is not ready: ${MINIO_BUCKET}" >&2
+    exit 1
+  fi
+)
+
 require_command docker
 require_command curl
 
@@ -81,34 +137,10 @@ echo "INFO: Kafka-Iceberg writer remains stopped until the writer step."
 LAB_HOME="${LAB_HOME}" "${START_LAKEHOUSE}"
 
 echo "==> Verify Lakehouse service readiness"
-wait_for_url "MinIO" "http://127.0.0.1:38900/minio/health/live"
+wait_for_minio
 wait_for_url "Iceberg REST Catalog" "http://127.0.0.1:38181/v1/config"
 
-if ! docker exec demo_minio "${MINIO_MC}" alias set lab http://127.0.0.1:9000 \
-  "${MINIO_ROOT_USER}" "${MINIO_ROOT_PASSWORD}" >/dev/null 2>&1; then
-  echo "ERROR: MinIO client could not connect to the local server." >&2
-  exit 1
-fi
-
-if docker exec demo_minio "${MINIO_MC}" stat "lab/${MINIO_BUCKET}" >/dev/null 2>&1; then
-  echo "OK: Required MinIO bucket already exists: ${MINIO_BUCKET}"
-else
-  echo "INFO: Required MinIO bucket was not found: ${MINIO_BUCKET}"
-  echo "==> Create MinIO bucket: ${MINIO_BUCKET}"
-  if ! docker exec demo_minio "${MINIO_MC}" mb "lab/${MINIO_BUCKET}" >/dev/null 2>&1; then
-    echo "ERROR: MinIO bucket could not be created: ${MINIO_BUCKET}" >&2
-    echo "Check the MinIO log: docker logs --tail 80 demo_minio" >&2
-    exit 1
-  fi
-  echo "OK: MinIO bucket was created: ${MINIO_BUCKET}"
-fi
-
-if docker exec demo_minio "${MINIO_MC}" stat "lab/${MINIO_BUCKET}" >/dev/null 2>&1; then
-  echo "OK: MinIO bucket is ready: ${MINIO_BUCKET}"
-else
-  echo "ERROR: MinIO bucket is not ready: ${MINIO_BUCKET}" >&2
-  exit 1
-fi
+ensure_minio_bucket
 
 echo "==> Lakehouse containers"
 docker ps \
