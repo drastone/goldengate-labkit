@@ -17,6 +17,7 @@ x-lab-container-prompt: &lab_container_prompt 'PS1=[\u@$${LAB_CONTAINER_NAME} $$
 services:
   oracle_src_23ai:
     container_name: demo_osrc_23ai
+    hostname: demo_osrc_23ai
     build:
       context: ./oracle/
       dockerfile: Dockerfile23ai
@@ -66,6 +67,7 @@ services:
       - /sys/fs/cgroup:/sys/fs/cgroup:ro
   oracle_trg_23ai:
     container_name: demo_otrg_23ai
+    hostname: demo_otrg_23ai
     build:
       context: ./oracle/
       dockerfile: Dockerfile23ai
@@ -123,6 +125,7 @@ services:
       - /sys/fs/cgroup:/sys/fs/cgroup:ro
   oracle_ogg_23ai:
     container_name: demo_ogg_23ai
+    hostname: demo_ogg_23ai
     build:
       context: ./oracle/
       dockerfile: DockerfileOGG23ai
@@ -154,6 +157,7 @@ services:
             ipv4_address: 172.28.0.5
   oracle_oggbd_23ai:
     container_name: demo_oggbd_23ai
+    hostname: demo_oggbd_23ai
     build:
       context: ./oracle/
       dockerfile: DockerfileOGGBD23ai
@@ -183,6 +187,7 @@ services:
             ipv4_address: 172.28.0.6
   oracle_centos:
     container_name: demo_centos
+    hostname: demo_centos
     build:
       context: ./centos/
       dockerfile: Dockerfile
@@ -253,6 +258,7 @@ services:
       - mysql
     image: mysql:8.4
     container_name: demo_mysql
+    hostname: demo_mysql
     command:
       - --server-id=101
       - --log-bin=mysql-bin
@@ -286,6 +292,7 @@ services:
       - mysql
     image: mysql:8.4
     container_name: demo_myheat
+    hostname: demo_myheat
     command:
       - --server-id=201
       - --local-infile=ON
@@ -318,6 +325,7 @@ services:
     # Pin the archived Bitnami image by digest for this localhost-only lab.
     image: bitnamilegacy/minio:2025.7.23-debian-12-r5@sha256:6dabb4a2088c9a79908de3bc05f4586c23ad2182c8908e7e3acbf61c1467fb20
     container_name: demo_minio
+    hostname: demo_minio
     user: "0"
     ports:
       - "127.0.0.1:38900:9000"
@@ -337,6 +345,7 @@ services:
       - lakehouse
     image: tabulario/iceberg-rest:0.6.0
     container_name: demo_iceberg_catalog
+    hostname: demo_iceberg_catalog
     ports:
       - "127.0.0.1:38181:8181"
     environment:
@@ -360,6 +369,7 @@ services:
       - lakehouse
     image: trinodb/trino:435
     container_name: demo_trino
+    hostname: demo_trino
     ports:
       - "127.0.0.1:38080:8080"
     volumes:
