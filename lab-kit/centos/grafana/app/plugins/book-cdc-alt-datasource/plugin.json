@@ -1,0 +1,13 @@
+{
+  "type": "datasource",
+  "name": "Book CDC Alternative",
+  "id": "book-cdc-alt-datasource",
+  "metrics": true,
+  "info": {
+    "author": { "name": "GoldenGate Lab" },
+    "description": "Isolated Kafka and Oracle reference data preview",
+    "version": "0.1.2",
+    "updated": "2026-12-24"
+  },
+  "dependencies": { "grafanaDependency": ">=10.4.0", "plugins": [] }
+}

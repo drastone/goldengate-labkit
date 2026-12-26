@@ -95,7 +95,11 @@ if [ "$failures" -eq 0 ]; then
 fi
 
 echo "==> Check local product media"
-check_file "$LAB_HOME/centos/pkg/V1054826-01.zip"
+if [ -f "$LAB_HOME/centos/pkg/V1054826-01.zip" ]; then
+  echo "OK: optional OSA media is present: $LAB_HOME/centos/pkg/V1054826-01.zip"
+else
+  echo "WARN: optional OSA media is missing; the core Lab and Grafana can continue."
+fi
 check_file "$LAB_HOME/centos/pkg/jdk-21_linux-x64_bin.rpm"
 check_file "$LAB_HOME/oracle/pkg/apex_26.1.zip"
 check_file "$LAB_HOME/oracle/pkg/ords-26.2.3.237.1104.zip"

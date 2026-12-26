@@ -81,6 +81,7 @@ LABKIT_LAKEHOUSE_WRITER_IMAGE_HELPER="${LABKIT_LAKEHOUSE_WRITER_IMAGE_HELPER:-./
 LABKIT_SKIP_PREFLIGHT="${LABKIT_SKIP_PREFLIGHT:-N}"
 LABKIT_SKIP_ORACLE_INIT="${LABKIT_SKIP_ORACLE_INIT:-N}"
 LABKIT_SKIP_CENTOS_INIT="${LABKIT_SKIP_CENTOS_INIT:-N}"
+LABKIT_SKIP_OSA_PREPARE="${LABKIT_SKIP_OSA_PREPARE:-N}"
 
 has_service() {
   expected="$1"
@@ -190,6 +191,18 @@ if [ "$service_failures" -ne 0 ]; then
   exit 1
 fi
 
+if run_centos_init; then
+  grafana_container_id="$(docker compose ps -q oracle_centos)"
+  if [ -z "$grafana_container_id" ] || ! docker exec "$grafana_container_id" sh -c '
+    root=/opt/goldengate-grafana/current
+    test -f "$root/ready" && test -x "$root/grafana/bin/grafana" && test -x "$root/python/bin/python3"'; then
+    echo "ERROR: The CentOS image does not contain the Chapter 16 Grafana runtime."
+    echo "ERROR: Rebuild the CentOS service from the current Lab Kit."
+    exit 1
+  fi
+  echo "OK: Chapter 16 Grafana and Python are installed in the CentOS image."
+fi
+
 if [ "$LABKIT_SKIP_ORACLE_INIT" = "Y" ]; then
   echo "==> Skip Oracle initialization"
 elif run_oracle_init; then
@@ -206,6 +219,14 @@ elif run_centos_init; then
   sh ./centos/init.sh
 else
   echo "==> Skip Big Data/analytics initialization for selected service(s)"
+fi
+
+if run_centos_init && [ "$LABKIT_SKIP_OSA_PREPARE" != "Y" ]; then
+  echo "==> Prepare optional OSA runtime in the Big Data container"
+  if ! sh ./centos/prepare_osa.sh "$grafana_container_id"; then
+    echo "WARN: OSA preparation is blocked; core Lab startup can continue."
+    echo "INFO: For Chapter 16 Grafana, run sh centos/grafana/start.sh after the Kafka lab is ready."
+  fi
 fi
 
 if [ "$LABKIT_DEFAULT_CREATE" = "Y" ] && [ "$LABKIT_PRECREATE_LAKEHOUSE" = "Y" ]; then

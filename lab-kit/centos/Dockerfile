@@ -72,6 +72,20 @@ RUN set -eux; \
     chown -R oracle:oinstall "/home/oracle/spark-${SPARK_VERSION}-bin-hadoop3" /home/oracle/spark; \
     rm -f "/tmp/${zookeeper_file}.part" "/tmp/${kafka_file}.part" "/tmp/${spark_file}.part"
 
+# Chapter 16 runtime: verified and installed at image build time, like Kafka.
+ARG GRAFANA_URL=https://dl.grafana.com/oss/release/grafana-10.4.2.linux-amd64.tar.gz
+ARG GRAFANA_SHA256=b12b55d4ea266fa298395c82d5f8372f544b386efab28e9d96ebc887aef37560
+ARG GRAFANA_PYTHON_URL=https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.11.18%2B20261215-x86_64-unknown-linux-gnu-install_only.tar.gz
+ARG GRAFANA_PYTHON_SHA256=ef9f5f57239a37e2b2cb0d8b46224e0d42726a6cf052eb66031674138bc35388
+COPY grafana/install-image.sh /tmp/goldengate-grafana-install.sh
+RUN sh /tmp/goldengate-grafana-install.sh \
+       "$GRAFANA_URL" "$GRAFANA_SHA256" "$GRAFANA_PYTHON_URL" "$GRAFANA_PYTHON_SHA256" && \
+    rm -f /tmp/goldengate-grafana-install.sh
+COPY grafana/app/ /opt/goldengate-grafana/embedded/app/
+RUN test -r /opt/goldengate-grafana/embedded/app/dashboard.json && \
+    test -r /opt/goldengate-grafana/embedded/app/start_inside.py && \
+    touch /opt/goldengate-grafana/embedded/ready
+
 VOLUME [ "/sys/fs/cgroup" ]
 CMD ["/usr/sbin/init"]
 

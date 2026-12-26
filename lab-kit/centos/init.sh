@@ -107,8 +107,8 @@ start_kafka_direct() {
   '
 }
 
-install_stream_analytics_runtime() {
-  echo "==> ${BIGDATA_CONTAINER}: install Stream Analytics runtime files"
+install_bigdata_runtime() {
+  echo "==> ${BIGDATA_CONTAINER}: prepare shared Big Data runtime files"
   docker exec -u root "${BIGDATA_CONTAINER}" bash -lc '
     set -eu
 
@@ -128,7 +128,6 @@ install_stream_analytics_runtime() {
     }
 
     require_file /home/oracle/pkg/jdk-21_linux-x64_bin.rpm
-    require_file /home/oracle/pkg/V1054826-01.zip
     require_executable /usr/local/zookeeper/bin/zkServer.sh
     require_executable /usr/local/kafka/bin/kafka-server-start.sh
     require_executable /home/oracle/spark/bin/spark-submit
@@ -160,17 +159,7 @@ install_stream_analytics_runtime() {
     mkdir -p /usr/local/kafka/config /usr/local/kafka/logs
     cp /home/oracle/conf/server.properties /usr/local/kafka/config/server.properties
 
-    if [ ! -d /home/oracle/osa ]; then
-      cd /home/oracle
-      unzip -d /home/oracle -oq /home/oracle/pkg/V1054826-01.zip
-      osa_dir=$(find /home/oracle -maxdepth 1 -type d -name "OSA-*" | sort | tail -1)
-      chown -R oracle:oinstall "${osa_dir}"
-      ln -sfn "${osa_dir##*/}" /home/oracle/osa
-    fi
-    cp /home/oracle/conf/osa-env.sh /home/oracle/osa/osa-base/etc/
-    cp /home/oracle/conf/jetty-osa-datasource.xml /home/oracle/osa/osa-base/etc/
-
-    chown -R oracle:oinstall /home/oracle/osa* /u01 2>/dev/null || true
+    chown -R oracle:oinstall /u01 2>/dev/null || true
   '
 }
 
@@ -181,7 +170,7 @@ fi
 
 configure_container_utf8_profiles "${BIGDATA_CONTAINER}"
 
-install_stream_analytics_runtime
+install_bigdata_runtime
 
 if [ -d "${BIGDATA_SCRIPT_SOURCE}" ]; then
   echo "==> ${BIGDATA_CONTAINER}: sync Big Data helper scripts"

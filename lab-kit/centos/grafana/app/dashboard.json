@@ -1,0 +1,883 @@
+{
+    "schemaVersion": 39,
+    "editable": false,
+    "timezone": "Asia/Seoul",
+    "time": {
+        "from": "now-5m",
+        "to": "now"
+    },
+    "refresh": "",
+    "timepicker": {
+        "hidden": true
+    },
+    "uid": "book-cdc-reader-rules",
+    "title": "GoldenGate CDC | \ud574\uc57d \uace0\uac1d \ubd84\uc11d",
+    "style": "dark",
+    "description": "Kafka CDC\uc640 Oracle \ucc38\uc870 \ub370\uc774\ud130\ub85c \ucd5c\uadfc \uac70\ub798, \ud574\uc57d \uae08\uc561, \uace0\uac1d \uc704\uce58\ub97c \ube44\uad50\ud569\ub2c8\ub2e4.",
+    "panels": [
+        {
+            "id": 1,
+            "type": "stat",
+            "title": "\ud574\uc57d \ubd84\uae30 \uac74\uc218",
+            "gridPos": {
+                "x": 0,
+                "y": 0,
+                "w": 6,
+                "h": 4
+            },
+            "datasource": {
+                "type": "book-cdc-alt-datasource",
+                "uid": "book-cdc-alt"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "options": {
+                "colorMode": "none",
+                "graphMode": "none",
+                "textMode": "value",
+                "justifyMode": "center",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ],
+                    "fields": "/^value$/",
+                    "values": false
+                }
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "datasource": {
+                        "type": "book-cdc-alt-datasource",
+                        "uid": "book-cdc-alt"
+                    },
+                    "key": "branchCount",
+                    "shape": "number",
+                    "columns": null
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "type": "stat",
+            "title": "\ud574\uc57d \uae08\uc561 \ube44\uc911",
+            "gridPos": {
+                "x": 6,
+                "y": 0,
+                "w": 6,
+                "h": 4
+            },
+            "datasource": {
+                "type": "book-cdc-alt-datasource",
+                "uid": "book-cdc-alt"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percent"
+                },
+                "overrides": []
+            },
+            "options": {
+                "colorMode": "none",
+                "graphMode": "none",
+                "textMode": "value",
+                "justifyMode": "center",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ],
+                    "fields": "/^value$/",
+                    "values": false
+                }
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "datasource": {
+                        "type": "book-cdc-alt-datasource",
+                        "uid": "book-cdc-alt"
+                    },
+                    "key": "amountShare",
+                    "shape": "number",
+                    "columns": null
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "type": "stat",
+            "title": "\uc8fc\uc18c \ub9e4\uce6d \uace0\uac1d \uc218",
+            "gridPos": {
+                "x": 12,
+                "y": 0,
+                "w": 6,
+                "h": 4
+            },
+            "datasource": {
+                "type": "book-cdc-alt-datasource",
+                "uid": "book-cdc-alt"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "options": {
+                "colorMode": "none",
+                "graphMode": "none",
+                "textMode": "value",
+                "justifyMode": "center",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ],
+                    "fields": "/^value$/",
+                    "values": false
+                }
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "datasource": {
+                        "type": "book-cdc-alt-datasource",
+                        "uid": "book-cdc-alt"
+                    },
+                    "key": "matchedPoints",
+                    "shape": "number",
+                    "columns": null
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "type": "stat",
+            "title": "\uc870\ud68c \uad6c\uac04 (\ucd08)",
+            "gridPos": {
+                "x": 18,
+                "y": 0,
+                "w": 6,
+                "h": 4
+            },
+            "datasource": {
+                "type": "book-cdc-alt-datasource",
+                "uid": "book-cdc-alt"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "options": {
+                "colorMode": "none",
+                "graphMode": "none",
+                "textMode": "value",
+                "justifyMode": "center",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ],
+                    "fields": "/^value$/",
+                    "values": false
+                }
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "datasource": {
+                        "type": "book-cdc-alt-datasource",
+                        "uid": "book-cdc-alt"
+                    },
+                    "key": "windowSeconds",
+                    "shape": "number",
+                    "columns": null
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "type": "geomap",
+            "title": "\ud574\uc57d \uace0\uac1d \uc704\uce58",
+            "gridPos": {
+                "x": 15,
+                "y": 4,
+                "w": 9,
+                "h": 13
+            },
+            "datasource": {
+                "type": "book-cdc-alt-datasource",
+                "uid": "book-cdc-alt"
+            },
+            "options": {
+                "view": {
+                    "id": "coords",
+                    "lat": 37.51,
+                    "lon": 126.91,
+                    "zoom": 9
+                },
+                "basemap": {
+                    "name": "OpenStreetMap",
+                    "type": "osm-standard",
+                    "config": {}
+                },
+                "controls": {
+                    "showZoom": true,
+                    "showAttribution": true,
+                    "showScale": true,
+                    "showDebug": false,
+                    "showMeasure": false
+                },
+                "tooltip": {
+                    "mode": "details"
+                },
+                "layers": [
+                    {
+                        "name": "\ud574\uc57d \uace0\uac1d",
+                        "type": "markers",
+                        "tooltip": true,
+                        "opacity": 1,
+                        "location": {
+                            "mode": "coords",
+                            "latitude": "latitude",
+                            "longitude": "longitude"
+                        },
+                        "config": {
+                            "showLegend": false,
+                            "style": {
+                                "color": {
+                                    "fixed": "orange"
+                                },
+                                "size": {
+                                    "fixed": 9
+                                },
+                                "opacity": 0.92,
+                                "symbol": {
+                                    "fixed": "img/icons/marker/circle.svg",
+                                    "mode": "fixed"
+                                },
+                                "symbolAlign": {
+                                    "horizontal": "center",
+                                    "vertical": "center"
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "datasource": {
+                        "type": "book-cdc-alt-datasource",
+                        "uid": "book-cdc-alt"
+                    },
+                    "key": "points",
+                    "shape": null,
+                    "columns": [
+                        [
+                            "customer",
+                            "string",
+                            "\uace0\uac1d"
+                        ],
+                        [
+                            "region",
+                            "string",
+                            "\uc9c0\uc5ed"
+                        ],
+                        [
+                            "lat",
+                            "number",
+                            "latitude"
+                        ],
+                        [
+                            "lon",
+                            "number",
+                            "longitude"
+                        ]
+                    ]
+                }
+            ],
+            "description": "\uc8fc\uc18c \uc88c\ud45c\uac00 \ud655\uc778\ub41c \uace0\uac1d\ub9cc \ud45c\uc2dc\ud569\ub2c8\ub2e4. \uc8fc\uc18c\uac00 \uc5c6\ub294 \ud574\uc57d\ub3c4 \uac70\ub798 \uc9d1\uacc4\uc5d0\ub294 \ud3ec\ud568\ub429\ub2c8\ub2e4."
+        },
+        {
+            "id": 6,
+            "type": "piechart",
+            "title": "\uc5c5\ubb34 \uc720\ud615\ubcc4 \uac70\ub798 \uae08\uc561",
+            "gridPos": {
+                "x": 0,
+                "y": 4,
+                "w": 8,
+                "h": 13
+            },
+            "datasource": {
+                "type": "book-cdc-alt-datasource",
+                "uid": "book-cdc-alt"
+            },
+            "options": {
+                "pieType": "donut",
+                "displayLabels": [
+                    "percent"
+                ],
+                "reduceOptions": {
+                    "values": false,
+                    "calcs": [
+                        "lastNotNull"
+                    ],
+                    "fields": ""
+                },
+                "legend": {
+                    "showLegend": true,
+                    "placement": "bottom",
+                    "displayMode": "list",
+                    "values": [
+                        "value",
+                        "percent"
+                    ]
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "palette-classic"
+                    },
+                    "unit": "currencyKRW"
+                },
+                "overrides": [
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "\ud574\uc57d"
+                        },
+                        "properties": [
+                            {
+                                "id": "color",
+                                "value": {
+                                    "mode": "fixed",
+                                    "fixedColor": "#F59E0B"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "\uc911\ub3c4\uc778\ucd9c"
+                        },
+                        "properties": [
+                            {
+                                "id": "color",
+                                "value": {
+                                    "mode": "fixed",
+                                    "fixedColor": "#F472B6"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "\uc815\uae30\ub0a9\uc785"
+                        },
+                        "properties": [
+                            {
+                                "id": "color",
+                                "value": {
+                                    "mode": "fixed",
+                                    "fixedColor": "#60A5FA"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "\ucd94\uac00\ub0a9\uc785"
+                        },
+                        "properties": [
+                            {
+                                "id": "color",
+                                "value": {
+                                    "mode": "fixed",
+                                    "fixedColor": "#2DD4BF"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "\ud380\ub4dc\ubcc0\uacbd"
+                        },
+                        "properties": [
+                            {
+                                "id": "color",
+                                "value": {
+                                    "mode": "fixed",
+                                    "fixedColor": "#A78BFA"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "\uc2e0\uaddc\uacc4\uc57d"
+                        },
+                        "properties": [
+                            {
+                                "id": "color",
+                                "value": {
+                                    "mode": "fixed",
+                                    "fixedColor": "#94A3B8"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "datasource": {
+                        "type": "book-cdc-alt-datasource",
+                        "uid": "book-cdc-alt"
+                    },
+                    "key": "amounts",
+                    "shape": "pie",
+                    "columns": null
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "type": "piechart",
+            "title": "\uc5c5\ubb34 \uc720\ud615\ubcc4 \uac70\ub798 \uac74\uc218",
+            "gridPos": {
+                "x": 8,
+                "y": 4,
+                "w": 7,
+                "h": 13
+            },
+            "datasource": {
+                "type": "book-cdc-alt-datasource",
+                "uid": "book-cdc-alt"
+            },
+            "options": {
+                "pieType": "donut",
+                "displayLabels": [
+                    "percent"
+                ],
+                "reduceOptions": {
+                    "values": false,
+                    "calcs": [
+                        "lastNotNull"
+                    ],
+                    "fields": ""
+                },
+                "legend": {
+                    "showLegend": true,
+                    "placement": "bottom",
+                    "displayMode": "list",
+                    "values": [
+                        "value",
+                        "percent"
+                    ]
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "palette-classic"
+                    },
+                    "unit": "short"
+                },
+                "overrides": [
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "\ud574\uc57d"
+                        },
+                        "properties": [
+                            {
+                                "id": "color",
+                                "value": {
+                                    "mode": "fixed",
+                                    "fixedColor": "#F59E0B"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "\uc911\ub3c4\uc778\ucd9c"
+                        },
+                        "properties": [
+                            {
+                                "id": "color",
+                                "value": {
+                                    "mode": "fixed",
+                                    "fixedColor": "#F472B6"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "\uc815\uae30\ub0a9\uc785"
+                        },
+                        "properties": [
+                            {
+                                "id": "color",
+                                "value": {
+                                    "mode": "fixed",
+                                    "fixedColor": "#60A5FA"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "\ucd94\uac00\ub0a9\uc785"
+                        },
+                        "properties": [
+                            {
+                                "id": "color",
+                                "value": {
+                                    "mode": "fixed",
+                                    "fixedColor": "#2DD4BF"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "\ud380\ub4dc\ubcc0\uacbd"
+                        },
+                        "properties": [
+                            {
+                                "id": "color",
+                                "value": {
+                                    "mode": "fixed",
+                                    "fixedColor": "#A78BFA"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "\uc2e0\uaddc\uacc4\uc57d"
+                        },
+                        "properties": [
+                            {
+                                "id": "color",
+                                "value": {
+                                    "mode": "fixed",
+                                    "fixedColor": "#94A3B8"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "datasource": {
+                        "type": "book-cdc-alt-datasource",
+                        "uid": "book-cdc-alt"
+                    },
+                    "key": "counts",
+                    "shape": "pie",
+                    "columns": null
+                }
+            ]
+        },
+        {
+            "id": 8,
+            "type": "piechart",
+            "title": "\ud380\ub4dc\ubcc4 \uac70\ub798 \uc88c\uc218 (FUND_CNT)",
+            "gridPos": {
+                "x": 0,
+                "y": 17,
+                "w": 8,
+                "h": 9
+            },
+            "datasource": {
+                "type": "book-cdc-alt-datasource",
+                "uid": "book-cdc-alt"
+            },
+            "options": {
+                "pieType": "donut",
+                "displayLabels": [
+                    "percent"
+                ],
+                "reduceOptions": {
+                    "values": false,
+                    "calcs": [
+                        "lastNotNull"
+                    ],
+                    "fields": ""
+                },
+                "legend": {
+                    "showLegend": true,
+                    "placement": "bottom",
+                    "displayMode": "list",
+                    "values": [
+                        "value",
+                        "percent"
+                    ]
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "short",
+                    "color": {
+                        "mode": "palette-classic"
+                    }
+                },
+                "overrides": []
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "datasource": {
+                        "type": "book-cdc-alt-datasource",
+                        "uid": "book-cdc-alt"
+                    },
+                    "key": "units",
+                    "shape": "pie",
+                    "columns": null
+                }
+            ]
+        },
+        {
+            "id": 9,
+            "type": "barchart",
+            "title": "\ud574\uc57d \uace0\uac1d\uc758 \ud380\ub4dc\ubcc4 \uc774\ud0c8\uae08",
+            "gridPos": {
+                "x": 8,
+                "y": 17,
+                "w": 8,
+                "h": 9
+            },
+            "datasource": {
+                "type": "book-cdc-alt-datasource",
+                "uid": "book-cdc-alt"
+            },
+            "options": {
+                "orientation": "horizontal",
+                "barRadius": 0.12,
+                "xField": "\uad6c\ubd84",
+                "showValue": "auto",
+                "legend": {
+                    "showLegend": false
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "fixed",
+                        "fixedColor": "orange"
+                    },
+                    "custom": {
+                        "gradientMode": "hue",
+                        "fillOpacity": 85,
+                        "lineWidth": 1
+                    },
+                    "min": 0,
+                    "unit": "currencyKRW"
+                },
+                "overrides": []
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "datasource": {
+                        "type": "book-cdc-alt-datasource",
+                        "uid": "book-cdc-alt"
+                    },
+                    "key": "outflow",
+                    "shape": null,
+                    "columns": [
+                        [
+                            "label",
+                            "string",
+                            "\uad6c\ubd84"
+                        ],
+                        [
+                            "value",
+                            "number",
+                            "\uc774\ud0c8\uae08"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "id": 10,
+            "type": "barchart",
+            "title": "\ucd1d \uc801\ub9bd\uae08\u00b7\ud658\uae09\uc561 \u00b7 Oracle \uae30\uc900",
+            "gridPos": {
+                "x": 16,
+                "y": 17,
+                "w": 8,
+                "h": 9
+            },
+            "datasource": {
+                "type": "book-cdc-alt-datasource",
+                "uid": "book-cdc-alt"
+            },
+            "options": {
+                "orientation": "horizontal",
+                "barRadius": 0.12,
+                "xField": "\uad6c\ubd84",
+                "showValue": "auto",
+                "legend": {
+                    "showLegend": true,
+                    "displayMode": "list",
+                    "placement": "bottom"
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "fixed",
+                        "fixedColor": "green"
+                    },
+                    "custom": {
+                        "gradientMode": "hue",
+                        "fillOpacity": 85,
+                        "lineWidth": 1
+                    },
+                    "min": 0,
+                    "unit": "currencyKRW"
+                },
+                "overrides": [
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "\uad00\ucc30 \uac70\ub798\uae08\uc561"
+                        },
+                        "properties": [
+                            {
+                                "id": "color",
+                                "value": {
+                                    "mode": "fixed",
+                                    "fixedColor": "orange"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "datasource": {
+                        "type": "book-cdc-alt-datasource",
+                        "uid": "book-cdc-alt"
+                    },
+                    "key": "totals",
+                    "shape": null,
+                    "columns": [
+                        [
+                            "label",
+                            "string",
+                            "\uad6c\ubd84"
+                        ],
+                        [
+                            "value",
+                            "number",
+                            "\uae08\uc561"
+                        ]
+                    ]
+                }
+            ],
+            "description": "Oracle TOT_AMT \uae30\uc900\uac12\uc785\ub2c8\ub2e4. \ucd5c\uadfc 30\ucd08 \uac70\ub798 \uae08\uc561\uacfc\ub294 \ub2e4\ub978 \uc9c0\ud45c\uc785\ub2c8\ub2e4."
+        },
+        {
+            "id": 11,
+            "type": "table",
+            "title": "\ud574\uc57d \ud655\uc778 \ubaa9\ub85d \u00b7 \uae08\uc561\uc21c",
+            "gridPos": {
+                "x": 0,
+                "y": 26,
+                "w": 24,
+                "h": 6
+            },
+            "datasource": {
+                "type": "book-cdc-alt-datasource",
+                "uid": "book-cdc-alt"
+            },
+            "options": {
+                "showHeader": true,
+                "cellHeight": "sm"
+            },
+            "fieldConfig": {
+                "defaults": {},
+                "overrides": [
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "\ud574\uc57d \uae08\uc561"
+                        },
+                        "properties": [
+                            {
+                                "id": "unit",
+                                "value": "currencyKRW"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "datasource": {
+                        "type": "book-cdc-alt-datasource",
+                        "uid": "book-cdc-alt"
+                    },
+                    "key": "cases",
+                    "shape": null,
+                    "columns": [
+                        [
+                            "customer",
+                            "string",
+                            "\uace0\uac1d"
+                        ],
+                        [
+                            "amount",
+                            "number",
+                            "\ud574\uc57d \uae08\uc561"
+                        ],
+                        [
+                            "fund",
+                            "string",
+                            "\ud380\ub4dc"
+                        ],
+                        [
+                            "region",
+                            "string",
+                            "\uc8fc\uc18c \uc5f0\uacb0"
+                        ],
+                        [
+                            "pos",
+                            "string",
+                            "Kafka POS"
+                        ]
+                    ]
+                }
+            ]
+        }
+    ]
+}

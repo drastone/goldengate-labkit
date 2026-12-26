@@ -675,6 +675,11 @@ stop_stale_osa_main_processes() {
 
 run_storage_preflight
 require_container
+if ! sh "${LAB_HOME}/centos/prepare_osa.sh" "${OSA_CONTAINER}"; then
+  echo "ERROR: OSA runtime is not ready. No metadata or service changes were made."
+  echo "INFO: For Chapter 16 Grafana, use sh centos/grafana/start.sh."
+  exit 1
+fi
 ensure_osa_log_error_helper
 require_running_container "${OSA_DB_CONTAINER}"
 ensure_osa_metadata
