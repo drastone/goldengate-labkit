@@ -63,10 +63,10 @@ def classify(row):
     op = str(row.get("op_gubun") or "")
     events = int(row.get("event_count") or 0)
     name = str(row.get("op_gubun_name") or "")
-    if op == "3":
+    if op == "5":
         if events >= 5:
-            return "CHURN_CARE", "CALL", "HIGH", "해약/환급 활동이 반복되어 담당 FP의 즉시 상담이 필요"
-        return "CHURN_WATCH", "SMS", "MEDIUM", "해약/환급 신호가 있어 고객 안내 메시지 발송 대상"
+            return "CHURN_CARE", "CALL", "HIGH", "해약 활동이 반복되어 담당 FP의 즉시 상담이 필요"
+        return "CHURN_WATCH", "SMS", "MEDIUM", "해약 신호가 있어 고객 안내 메시지 발송 대상"
     if op == "2":
         if events >= 20:
             return "FUND_REBALANCE", "CALL", "HIGH", "펀드변경 활동이 짧은 기간에 집중되어 포트폴리오 점검 필요"
@@ -74,8 +74,6 @@ def classify(row):
             return "FUND_GUIDE", "EMAIL", "MEDIUM", "펀드변경 활동이 증가하여 상품 안내와 리밸런싱 가이드 발송 대상"
     if op == "4":
         return "UPSELL_CARE", "EMAIL", "MEDIUM", "추가납입 활동이 있어 보장 확대나 상품 안내 후보"
-    if op == "5":
-        return "SERVICE_FOLLOWUP", "CALL", "MEDIUM", "상담/기타 활동이 있어 후속 연락 필요"
     if op == "1" and events >= 4:
         return "PAYMENT_STATUS", "SMS", "LOW", "납입 활동이 확인되어 납입 상태 알림 후보"
     if op == "0":

@@ -31,9 +31,9 @@ SILVER = "insurance.silver_customer_fund_activity"
 OP_GUBUN_NAME = {
     "1": "납입",
     "2": "펀드변경",
-    "3": "해약/환급",
+    "3": "중도 인출",
     "4": "추가납입",
-    "5": "상담/기타",
+    "5": "해약",
 }
 
 schema = Schema(
