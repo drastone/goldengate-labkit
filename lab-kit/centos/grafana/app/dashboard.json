@@ -10,7 +10,7 @@
     "timepicker": {
         "hidden": true
     },
-    "uid": "book-cdc-reader-rules",
+    "uid": "cdc",
     "title": "GoldenGate CDC | \ud574\uc57d \uace0\uac1d \ubd84\uc11d",
     "style": "dark",
     "description": "Kafka CDC\uc640 Oracle \ucc38\uc870 \ub370\uc774\ud130\ub85c \ucd5c\uadfc \uac70\ub798, \ud574\uc57d \uae08\uc561, \uace0\uac1d \uc704\uce58\ub97c \ube44\uad50\ud569\ub2c8\ub2e4.",

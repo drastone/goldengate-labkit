@@ -1,5 +1,29 @@
 # 한 번에 파일 전체를 붙여넣거나 셸 스크립트로 실행하지 않는다.
 # 본문에 따른 순서로 같은 실행 위치의 명령 블록만 복사한다.
+# Grafana 경로: Base Linux에서 시작 스크립트를 실행한다.
+
+cd /home/oracle/centos/grafana/
+pwd
+sh start.sh
+# 첫 실행: Set ggadmin password 및 Confirm ggadmin password에
+# 이 책에서 정한 실습 비밀번호를 두 번 입력한다. 입력값은 화면에 보이지 않는다.
+# Windows 브라우저: http://127.0.0.1:32300/d/cdc
+# Grafana 서버 관리자 ggadmin으로 로그인한다.
+
+# 거래 부하를 넣기 전 Base Linux에서 Kafka의 다음 오프셋을 조회한다.
+cd /home/oracle/labs/lab16
+cat ../../centos/grafana/kafka_offsets.sh
+sh ../../centos/grafana/kafka_offsets.sh SOE.CFUND_DT latest
+sh ../../centos/grafana/lab.sh run_demo --yes
+sh ../../centos/grafana/kafka_offsets.sh SOE.CFUND_DT latest
+
+# 부하 실행 후 아래 2를 부하 전에 기록한 오프셋으로 바꾼다.
+cat ../../centos/grafana/kafka_read.sh
+sh ../../centos/grafana/kafka_read.sh SOE.CFUND_DT 2
+# 같은 메시지를 거래 키와 금액 위주로 다시 조회한다. 새 거래는 넣지 않는다.
+sh ../../centos/grafana/kafka_read.sh SOE.CFUND_DT 2 --summary
+
+# 아래는 OSA/GGSA를 선택한 경우에만 따라가는 별도 절차다.
 # 실행 위치: Base Linux: OSA/GGSA 실습 환경 기동
 
 cd /home/oracle
