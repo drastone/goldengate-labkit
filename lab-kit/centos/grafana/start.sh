@@ -68,8 +68,11 @@ if ! docker exec -u nobody "$box" test -s "$root/state/grafana-password" ||
 fi
 
 if docker exec -u nobody "$box" sh -c '
-    test -s "$1/state/pid" && p=$(cat "$1/state/pid") &&
-    tr "\0" "\n" < "/proc/$p/cmdline" | grep -Fx "$1/app/start_inside.py" >/dev/null' _ "$root"; then
+    test -s "$1/state/pid" && p=$(cat "$1/state/pid") || exit 1
+    case "$p" in ""|*[!0-9]*) exit 1 ;; esac
+    cmdline="/proc/$p/cmdline"
+    test -r "$cmdline" || exit 1
+    tr "\0" "\n" 2>/dev/null < "$cmdline" | grep -Fxq "$1/app/start_inside.py"' _ "$root"; then
   echo "INFO: Grafana is already running."
 else
   dbhost=$(docker exec "$source" cat /etc/hostname)
