@@ -77,7 +77,6 @@ else
 fi
 LABKIT_LAKEHOUSE_CREATE_SERVICES="${LABKIT_LAKEHOUSE_CREATE_SERVICES:-demo_minio demo_iceberg_catalog}"
 LABKIT_PRECREATE_LAKEHOUSE="${LABKIT_PRECREATE_LAKEHOUSE:-Y}"
-LABKIT_LAKEHOUSE_WRITER_IMAGE_HELPER="${LABKIT_LAKEHOUSE_WRITER_IMAGE_HELPER:-./iceberg/pywriter/ensure_image.sh}"
 LABKIT_SKIP_PREFLIGHT="${LABKIT_SKIP_PREFLIGHT:-N}"
 LABKIT_SKIP_ORACLE_INIT="${LABKIT_SKIP_ORACLE_INIT:-N}"
 LABKIT_SKIP_CENTOS_INIT="${LABKIT_SKIP_CENTOS_INIT:-N}"
@@ -230,13 +229,6 @@ if run_centos_init && [ "$LABKIT_SKIP_OSA_PREPARE" != "Y" ]; then
 fi
 
 if [ "$LABKIT_DEFAULT_CREATE" = "Y" ] && [ "$LABKIT_PRECREATE_LAKEHOUSE" = "Y" ]; then
-  echo "==> Prepare the optional Chapter 19 PyIceberg writer image"
-  if [ ! -f "$LABKIT_LAKEHOUSE_WRITER_IMAGE_HELPER" ]; then
-    echo "ERROR: Chapter 19 writer image helper not found: $LABKIT_LAKEHOUSE_WRITER_IMAGE_HELPER"
-    exit 1
-  fi
-  sh "$LABKIT_LAKEHOUSE_WRITER_IMAGE_HELPER"
-
   echo "==> Prepare optional Chapter 19 Lakehouse containers without starting them"
   docker compose create $LABKIT_LAKEHOUSE_CREATE_SERVICES
 

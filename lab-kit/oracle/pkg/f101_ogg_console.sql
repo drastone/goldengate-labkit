@@ -59512,7 +59512,7 @@ wwv_flow_imp_page.create_page_plug(
 '  <div class="t-Alert-wrap">',
 '    <div class="t-Alert-content">',
 '      <div class="t-Alert-header"><h2 class="t-Alert-title">GoldenGate AWR Analysis</h2></div>',
-'      <div class="t-Alert-body">Use DB, Begin Time, and End Time to compare Target Replicat apply behavior with Source workload history. Blank DB analyzes both source and target AWR data.</div>',
+'      <div class="t-Alert-body">Use DB, Begin Time, and End Time to compare Target Replicat apply behavior with Source workload history. Target DB is the default.</div>',
 '    </div>',
 '  </div>',
 '</div>'))
@@ -59527,15 +59527,20 @@ wwv_flow_imp_page.create_report_region(
 ,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody:is-collapsed'
 ,p_component_template_options=>'#DEFAULT#:t-Report--stretch:t-Report--staticRowColors:t-Report--inline:t-Report--hideNoPagination'
 ,p_source_type=>'NATIVE_SQL_REPORT'
-,p_query_type=>'SQL'
+,p_query_type=>'FUNC_BODY_RETURNING_SQL'
+,p_function_body_language=>'PLSQL'
 ,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'WITH snaps AS (',
+'begin',
+'  return q''~WITH snaps AS (',
 '  SELECT ''TARGET'' db_type, snap_id, begin_interval_time, end_interval_time',
 '  FROM dba_hist_snapshot',
-'  UNION ALL',
+'',
+'~''',
+'    || case when :P181_DB_TYPE = ''SOURCE'' then q''~  UNION ALL',
 '  SELECT ''SOURCE'' db_type, snap_id, begin_interval_time, end_interval_time',
 '  FROM dba_hist_snapshot@osrc_23ai_link',
-'), filtered AS (',
+'~'' end',
+'    || q''~), filtered AS (',
 '  SELECT *',
 '  FROM snaps',
 '  WHERE :P181_BEGIN_TIME IS NOT NULL',
@@ -59556,7 +59561,8 @@ wwv_flow_imp_page.create_report_region(
 '            ELSE ''Need at least 2 snapshots in range'' END STATUS',
 'FROM filtered',
 'GROUP BY db_type',
-'ORDER BY db_type'))
+'ORDER BY db_type~'';',
+'end;'))
 ,p_ajax_enabled=>'Y'
 ,p_lazy_loading=>false
 ,p_query_row_template=>wwv_flow_imp.id(141234156560532007094)
@@ -59676,17 +59682,22 @@ wwv_flow_imp_page.create_report_region(
 ,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
 ,p_component_template_options=>'#DEFAULT#:t-Report--stretch:t-Report--staticRowColors:t-Report--rowHighlight:t-Report--inline:t-Report--hideNoPagination'
 ,p_source_type=>'NATIVE_SQL_REPORT'
-,p_query_type=>'SQL'
+,p_query_type=>'FUNC_BODY_RETURNING_SQL'
+,p_function_body_language=>'PLSQL'
 ,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'WITH tm AS (',
+'begin',
+'  return q''~WITH tm AS (',
 '  SELECT ''TARGET'' db_type, t.stat_name, t.value, sn.begin_interval_time, sn.end_interval_time',
 '  FROM dba_hist_sys_time_model t',
 '  JOIN dba_hist_snapshot sn ON sn.dbid = t.dbid AND sn.instance_number = t.instance_number AND sn.snap_id = t.snap_id',
-'  UNION ALL',
+'',
+'~''',
+'    || case when :P181_DB_TYPE = ''SOURCE'' then q''~  UNION ALL',
 '  SELECT ''SOURCE'' db_type, t.stat_name, t.value, sn.begin_interval_time, sn.end_interval_time',
 '  FROM dba_hist_sys_time_model@osrc_23ai_link t',
 '  JOIN dba_hist_snapshot@osrc_23ai_link sn ON sn.dbid = t.dbid AND sn.instance_number = t.instance_number AND sn.snap_id = t.snap_id',
-'), filtered AS (',
+'~'' end',
+'    || q''~), filtered AS (',
 '  SELECT *',
 '  FROM tm',
 '  WHERE :P181_BEGIN_TIME IS NOT NULL',
@@ -59717,7 +59728,8 @@ wwv_flow_imp_page.create_report_region(
 'JOIN dbtime d ON d.db_type = a.db_type',
 'WHERE a.micro_delta > 0',
 '  AND a.stat_name IN (''DB time'',''DB CPU'',''sql execute elapsed time'',''PL/SQL execution elapsed time'',''parse time elapsed'',''hard parse elapsed time'',''connection management call elapsed time'')',
-'ORDER BY a.db_type, a.micro_delta DESC'))
+'ORDER BY a.db_type, a.micro_delta DESC~'';',
+'end;'))
 ,p_ajax_enabled=>'Y'
 ,p_lazy_loading=>false
 ,p_query_row_template=>wwv_flow_imp.id(141234156560532007094)
@@ -59794,9 +59806,11 @@ wwv_flow_imp_page.create_report_region(
 ,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
 ,p_component_template_options=>'#DEFAULT#:t-Report--stretch:t-Report--staticRowColors:t-Report--rowHighlight:t-Report--inline:t-Report--hideNoPagination'
 ,p_source_type=>'NATIVE_SQL_REPORT'
-,p_query_type=>'SQL'
+,p_query_type=>'FUNC_BODY_RETURNING_SQL'
+,p_function_body_language=>'PLSQL'
 ,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'WITH awr_sql AS (',
+'begin',
+'  return q''~WITH awr_sql AS (',
 '  SELECT ''TARGET'' db_type, st.sql_id, st.module, st.parsing_schema_name,',
 '         st.executions_delta, st.rows_processed_delta, st.elapsed_time_delta, st.cpu_time_delta,',
 '         nvl(st.px_servers_execs_delta,0) px_servers_execs_delta,',
@@ -59805,7 +59819,9 @@ wwv_flow_imp_page.create_report_region(
 '  FROM dba_hist_sqlstat st',
 '  JOIN dba_hist_snapshot sn ON sn.dbid = st.dbid AND sn.instance_number = st.instance_number AND sn.snap_id = st.snap_id',
 '  JOIN dba_hist_sqltext tx ON tx.dbid = st.dbid AND tx.sql_id = st.sql_id',
-'  UNION ALL',
+'',
+'~''',
+'    || case when :P181_DB_TYPE = ''SOURCE'' then q''~  UNION ALL',
 '  SELECT ''SOURCE'' db_type, st.sql_id, st.module, st.parsing_schema_name,',
 '         st.executions_delta, st.rows_processed_delta, st.elapsed_time_delta, st.cpu_time_delta,',
 '         nvl(st.px_servers_execs_delta,0) px_servers_execs_delta,',
@@ -59814,7 +59830,8 @@ wwv_flow_imp_page.create_report_region(
 '  FROM dba_hist_sqlstat@osrc_23ai_link st',
 '  JOIN dba_hist_snapshot@osrc_23ai_link sn ON sn.dbid = st.dbid AND sn.instance_number = st.instance_number AND sn.snap_id = st.snap_id',
 '  JOIN dba_hist_sqltext@osrc_23ai_link tx ON tx.dbid = st.dbid AND tx.sql_id = st.sql_id',
-'), dml AS (',
+'~'' end',
+'    || q''~), dml AS (',
 '  SELECT *',
 '  FROM awr_sql',
 '  WHERE :P181_BEGIN_TIME IS NOT NULL',
@@ -59866,7 +59883,8 @@ wwv_flow_imp_page.create_report_region(
 '       sql_text SQL_TEXT_SNIPPET',
 'FROM agg',
 'ORDER BY rows_processed DESC, elapsed_sec DESC',
-'FETCH FIRST 30 ROWS ONLY'))
+'FETCH FIRST 30 ROWS ONLY~'';',
+'end;'))
 ,p_ajax_enabled=>'Y'
 ,p_lazy_loading=>false
 ,p_query_row_template=>wwv_flow_imp.id(141234156560532007094)
@@ -60027,9 +60045,11 @@ wwv_flow_imp_page.create_report_region(
 ,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
 ,p_component_template_options=>'#DEFAULT#:t-Report--stretch:t-Report--staticRowColors:t-Report--rowHighlight:t-Report--inline:t-Report--hideNoPagination'
 ,p_source_type=>'NATIVE_SQL_REPORT'
-,p_query_type=>'SQL'
+,p_query_type=>'FUNC_BODY_RETURNING_SQL'
+,p_function_body_language=>'PLSQL'
 ,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'WITH awr_sql AS (',
+'begin',
+'  return q''~WITH awr_sql AS (',
 '  SELECT ''TARGET'' db_type, st.sql_id, st.module, st.parsing_schema_name,',
 '         st.executions_delta, st.rows_processed_delta, st.elapsed_time_delta,',
 '         dbms_lob.substr(tx.sql_text, 1000, 1) sql_text,',
@@ -60037,7 +60057,9 @@ wwv_flow_imp_page.create_report_region(
 '  FROM dba_hist_sqlstat st',
 '  JOIN dba_hist_snapshot sn ON sn.dbid = st.dbid AND sn.instance_number = st.instance_number AND sn.snap_id = st.snap_id',
 '  JOIN dba_hist_sqltext tx ON tx.dbid = st.dbid AND tx.sql_id = st.sql_id',
-'  UNION ALL',
+'',
+'~''',
+'    || case when :P181_DB_TYPE = ''SOURCE'' then q''~  UNION ALL',
 '  SELECT ''SOURCE'' db_type, st.sql_id, st.module, st.parsing_schema_name,',
 '         st.executions_delta, st.rows_processed_delta, st.elapsed_time_delta,',
 '         dbms_lob.substr(tx.sql_text, 1000, 1) sql_text,',
@@ -60045,7 +60067,8 @@ wwv_flow_imp_page.create_report_region(
 '  FROM dba_hist_sqlstat@osrc_23ai_link st',
 '  JOIN dba_hist_snapshot@osrc_23ai_link sn ON sn.dbid = st.dbid AND sn.instance_number = st.instance_number AND sn.snap_id = st.snap_id',
 '  JOIN dba_hist_sqltext@osrc_23ai_link tx ON tx.dbid = st.dbid AND tx.sql_id = st.sql_id',
-'), dml AS (',
+'~'' end',
+'    || q''~), dml AS (',
 '  SELECT db_type,',
 '         CASE',
 '           WHEN upper(ltrim(sql_text)) LIKE ''INSERT%'' THEN ''INSERT''',
@@ -60080,7 +60103,8 @@ wwv_flow_imp_page.create_report_region(
 '            ELSE ''Single-row leaning'' END APPLY_PATTERN',
 'FROM dml',
 'GROUP BY db_type, operation',
-'ORDER BY db_type, sum(rows_processed_delta) DESC'))
+'ORDER BY db_type, sum(rows_processed_delta) DESC~'';',
+'end;'))
 ,p_ajax_enabled=>'Y'
 ,p_lazy_loading=>false
 ,p_query_row_template=>wwv_flow_imp.id(141234156560532007094)
@@ -60190,19 +60214,24 @@ wwv_flow_imp_page.create_report_region(
 ,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
 ,p_component_template_options=>'#DEFAULT#:t-Report--stretch:t-Report--staticRowColors:t-Report--rowHighlight:t-Report--inline:t-Report--hideNoPagination'
 ,p_source_type=>'NATIVE_SQL_REPORT'
-,p_query_type=>'SQL'
+,p_query_type=>'FUNC_BODY_RETURNING_SQL'
+,p_function_body_language=>'PLSQL'
 ,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'WITH awr_sql AS (',
+'begin',
+'  return q''~WITH awr_sql AS (',
 '  SELECT ''TARGET'' db_type, st.sql_id, st.executions_delta, st.rows_processed_delta, st.elapsed_time_delta, nvl(st.px_servers_execs_delta,0) px_servers_execs_delta,',
 '         sn.begin_interval_time, sn.end_interval_time',
 '  FROM dba_hist_sqlstat st',
 '  JOIN dba_hist_snapshot sn ON sn.dbid = st.dbid AND sn.instance_number = st.instance_number AND sn.snap_id = st.snap_id',
-'  UNION ALL',
+'',
+'~''',
+'    || case when :P181_DB_TYPE = ''SOURCE'' then q''~  UNION ALL',
 '  SELECT ''SOURCE'' db_type, st.sql_id, st.executions_delta, st.rows_processed_delta, st.elapsed_time_delta, nvl(st.px_servers_execs_delta,0) px_servers_execs_delta,',
 '         sn.begin_interval_time, sn.end_interval_time',
 '  FROM dba_hist_sqlstat@osrc_23ai_link st',
 '  JOIN dba_hist_snapshot@osrc_23ai_link sn ON sn.dbid = st.dbid AND sn.instance_number = st.instance_number AND sn.snap_id = st.snap_id',
-'), filtered AS (',
+'~'' end',
+'    || q''~), filtered AS (',
 '  SELECT *',
 '  FROM awr_sql',
 '  WHERE :P181_BEGIN_TIME IS NOT NULL',
@@ -60231,7 +60260,8 @@ wwv_flow_imp_page.create_report_region(
 '            ELSE ''Parallel execution is active'' END PARALLEL_ASSESSMENT',
 'FROM by_sql',
 'GROUP BY db_type',
-'ORDER BY db_type'))
+'ORDER BY db_type~'';',
+'end;'))
 ,p_ajax_enabled=>'Y'
 ,p_lazy_loading=>false
 ,p_query_row_template=>wwv_flow_imp.id(141234156560532007094)
@@ -60342,9 +60372,11 @@ wwv_flow_imp_page.create_report_region(
 ,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
 ,p_component_template_options=>'#DEFAULT#:t-Report--stretch:t-Report--staticRowColors:t-Report--rowHighlight:t-Report--inline:t-Report--hideNoPagination'
 ,p_source_type=>'NATIVE_SQL_REPORT'
-,p_query_type=>'SQL'
+,p_query_type=>'FUNC_BODY_RETURNING_SQL'
+,p_function_body_language=>'PLSQL'
 ,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'WITH awr_sql AS (',
+'begin',
+'  return q''~WITH awr_sql AS (',
 '  SELECT ''TARGET'' db_type, st.sql_id, st.module, st.parsing_schema_name,',
 '         st.executions_delta, st.rows_processed_delta, st.elapsed_time_delta, st.cpu_time_delta, st.iowait_delta,',
 '         nvl(st.px_servers_execs_delta,0) px_servers_execs_delta,',
@@ -60353,7 +60385,9 @@ wwv_flow_imp_page.create_report_region(
 '  FROM dba_hist_sqlstat st',
 '  JOIN dba_hist_snapshot sn ON sn.dbid = st.dbid AND sn.instance_number = st.instance_number AND sn.snap_id = st.snap_id',
 '  JOIN dba_hist_sqltext tx ON tx.dbid = st.dbid AND tx.sql_id = st.sql_id',
-'  UNION ALL',
+'',
+'~''',
+'    || case when :P181_DB_TYPE = ''SOURCE'' then q''~  UNION ALL',
 '  SELECT ''SOURCE'' db_type, st.sql_id, st.module, st.parsing_schema_name,',
 '         st.executions_delta, st.rows_processed_delta, st.elapsed_time_delta, st.cpu_time_delta, st.iowait_delta,',
 '         nvl(st.px_servers_execs_delta,0) px_servers_execs_delta,',
@@ -60362,7 +60396,8 @@ wwv_flow_imp_page.create_report_region(
 '  FROM dba_hist_sqlstat@osrc_23ai_link st',
 '  JOIN dba_hist_snapshot@osrc_23ai_link sn ON sn.dbid = st.dbid AND sn.instance_number = st.instance_number AND sn.snap_id = st.snap_id',
 '  JOIN dba_hist_sqltext@osrc_23ai_link tx ON tx.dbid = st.dbid AND tx.sql_id = st.sql_id',
-'), filtered AS (',
+'~'' end',
+'    || q''~), filtered AS (',
 '  SELECT *',
 '  FROM awr_sql',
 '  WHERE :P181_BEGIN_TIME IS NOT NULL',
@@ -60404,7 +60439,8 @@ wwv_flow_imp_page.create_report_region(
 '       sql_text SQL_TEXT_SNIPPET',
 'FROM agg',
 'ORDER BY elapsed_sec DESC',
-'FETCH FIRST 30 ROWS ONLY'))
+'FETCH FIRST 30 ROWS ONLY~'';',
+'end;'))
 ,p_ajax_enabled=>'Y'
 ,p_lazy_loading=>false
 ,p_query_row_template=>wwv_flow_imp.id(141234156560532007094)
@@ -60566,19 +60602,24 @@ wwv_flow_imp_page.create_report_region(
 ,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
 ,p_component_template_options=>'#DEFAULT#:t-Report--stretch:t-Report--staticRowColors:t-Report--rowHighlight:t-Report--inline:t-Report--hideNoPagination'
 ,p_source_type=>'NATIVE_SQL_REPORT'
-,p_query_type=>'SQL'
+,p_query_type=>'FUNC_BODY_RETURNING_SQL'
+,p_function_body_language=>'PLSQL'
 ,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'WITH events AS (',
+'begin',
+'  return q''~WITH events AS (',
 '  SELECT ''TARGET'' db_type, se.event_name, se.wait_class, se.total_waits, se.time_waited_micro,',
 '         sn.begin_interval_time, sn.end_interval_time',
 '  FROM dba_hist_system_event se',
 '  JOIN dba_hist_snapshot sn ON sn.dbid = se.dbid AND sn.instance_number = se.instance_number AND sn.snap_id = se.snap_id',
-'  UNION ALL',
+'',
+'~''',
+'    || case when :P181_DB_TYPE = ''SOURCE'' then q''~  UNION ALL',
 '  SELECT ''SOURCE'' db_type, se.event_name, se.wait_class, se.total_waits, se.time_waited_micro,',
 '         sn.begin_interval_time, sn.end_interval_time',
 '  FROM dba_hist_system_event@osrc_23ai_link se',
 '  JOIN dba_hist_snapshot@osrc_23ai_link sn ON sn.dbid = se.dbid AND sn.instance_number = se.instance_number AND sn.snap_id = se.snap_id',
-'), filtered AS (',
+'~'' end',
+'    || q''~), filtered AS (',
 '  SELECT *',
 '  FROM events',
 '  WHERE wait_class <> ''Idle''',
@@ -60608,7 +60649,8 @@ wwv_flow_imp_page.create_report_region(
 'FROM agg',
 'WHERE waits > 0 OR time_waited_sec > 0',
 'ORDER BY time_waited_sec DESC',
-'FETCH FIRST 30 ROWS ONLY'))
+'FETCH FIRST 30 ROWS ONLY~'';',
+'end;'))
 ,p_ajax_enabled=>'Y'
 ,p_lazy_loading=>false
 ,p_query_row_template=>wwv_flow_imp.id(141234156560532007094)
@@ -60740,6 +60782,7 @@ wwv_flow_imp_page.create_page_item(
 ,p_item_plug_id=>wwv_flow_imp.id(10228337573830158)
 ,p_prompt=>'Database'
 ,p_source_type=>'ALWAYS_NULL'
+,p_item_default=>'TARGET'
 ,p_display_as=>'NATIVE_SELECT_LIST'
 ,p_lov=>'STATIC2:Target DB (Replicat);TARGET,Source DB (Extract);SOURCE'
 ,p_cHeight=>1

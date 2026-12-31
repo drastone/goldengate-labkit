@@ -5,6 +5,7 @@
 cd /home/oracle/labs/lab13
 cat lab13_init.sh
 bash lab13_init.sh
+# Target ORCLPDB1: GGADMIN receives READ on five AWR views during base setup.
 
 cat ../lab12/lab12_prepare_media.sh
 cat ../lab12/lab12_install_apex.sh

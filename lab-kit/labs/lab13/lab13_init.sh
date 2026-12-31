@@ -25,7 +25,7 @@ case "${MODE}" in
     ;;
   *)
     echo "ERROR: unsupported Chapter 13 mode: ${MODE}" >&2
-    echo "Usage: sh lab13_init.sh [migration]" >&2
+    echo "Usage: bash lab13_init.sh [migration]" >&2
     exit 2
     ;;
 esac
@@ -100,6 +100,42 @@ echo "Prepare Oracle APEX/ORDS prerequisites."
 # Keep separate latest.log links for the chapter and the shared installer.
 LAB12_LOG_DIR="${LAB_INIT_LOG_DIR}/apex-ords" \
   LAB12_LOG_ROOT="${LAB_INIT_LOG_DIR}" bash "${APEX_ORDS_INIT}" "$@"
+
+if [ "${MODE}" = base ]; then
+    echo "Prepare Target AWR view permissions for App 101."
+    if ! docker exec -i -u oracle demo_otrg_23ai bash -lc 'exec sqlplus -L -s / as sysdba' <<'SQL'
+whenever oserror exit failure
+whenever sqlerror exit failure
+set feedback off
+alter session set container = ORCLPDB1;
+declare
+  n integer;
+begin
+  select count(*) into n from dba_users where username = 'GGADMIN';
+  if n <> 1 then
+    raise_application_error(-20013, 'GGADMIN is missing in Target ORCLPDB1. Complete the Chapter 13 setup first.');
+  end if;
+  select count(*) into n from dba_views where owner = 'SYS' and view_name in
+    ('DBA_HIST_SNAPSHOT', 'DBA_HIST_SQLSTAT', 'DBA_HIST_SQLTEXT',
+     'DBA_HIST_SYSTEM_EVENT', 'DBA_HIST_SYS_TIME_MODEL');
+  if n <> 5 then
+    raise_application_error(-20014, 'The five AWR views are not available in Target ORCLPDB1.');
+  end if;
+end;
+/
+grant read on sys.dba_hist_snapshot to ggadmin;
+grant read on sys.dba_hist_sqlstat to ggadmin;
+grant read on sys.dba_hist_sqltext to ggadmin;
+grant read on sys.dba_hist_system_event to ggadmin;
+grant read on sys.dba_hist_sys_time_model to ggadmin;
+exit
+SQL
+    then
+      echo "ERROR: Target AWR READ grants could not be completed." >&2
+      exit 1
+    fi
+    echo "OK: Granted READ on 5 AWR views to GGADMIN in Target ORCLPDB1."
+fi
 
 if [ "${MODE}" = migration ]; then
   echo

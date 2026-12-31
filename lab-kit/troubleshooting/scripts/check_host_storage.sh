@@ -6,6 +6,7 @@ MIN_FREE_GB="${LAB_STORAGE_MIN_FREE_GB:-30}"
 STORAGE_PATH="${LAB_STORAGE_PATH:-}"
 START_SCRIPT="${LAB_STORAGE_START_SCRIPT:-startDocker.sh}"
 START_COMMAND="${LAB_STORAGE_START_COMMAND:-startDocker.sh}"
+WARN_USAGE_ONLY="${LAB_STORAGE_WARN_USAGE_ONLY:-1}"
 
 log() {
   printf '%s\n' "$*"
@@ -38,13 +39,14 @@ if [ -z "${STORAGE_PATH}" ] || [ ! -e "${STORAGE_PATH}" ]; then
   exit 1
 fi
 
-df_line="$(df -Pk "${STORAGE_PATH}" 2>/dev/null | awk 'NR == 2 {print $4, $5, $6}')"
-read -r available_kb used_percent mount_point <<EOF
+df_line="$(df -Pk "${STORAGE_PATH}" 2>/dev/null | awk 'NR == 2 {print $3, $4, $5}')"
+read -r used_kb available_kb used_percent <<EOF
 ${df_line}
 EOF
 
 used_percent="${used_percent%%%}"
-if ! is_non_negative_integer "${available_kb:-}" || \
+if ! is_non_negative_integer "${used_kb:-}" || \
+   ! is_non_negative_integer "${available_kb:-}" || \
    ! is_non_negative_integer "${used_percent:-}"; then
   log "ERROR: cannot read storage usage for ${STORAGE_PATH}"
   exit 1
@@ -53,11 +55,25 @@ fi
 available_gb="$((available_kb / 1024 / 1024))"
 
 df -h "${STORAGE_PATH}"
-log "INFO: hold threshold: used >= ${MAX_USED_PERCENT}% or free < ${MIN_FREE_GB}GB"
-
 hold_reason=""
-if [ "${used_percent}" -ge "${MAX_USED_PERCENT}" ]; then
-  hold_reason="used space is ${used_percent}%"
+if [ "${WARN_USAGE_ONLY}" = 1 ]; then
+  log "INFO: hold threshold: free < ${MIN_FREE_GB}GiB; used >= ${MAX_USED_PERCENT}% is warning only"
+  if ! awk -v used="${used_kb}" -v free="${available_kb}" -v limit="${MAX_USED_PERCENT}" '
+    BEGIN {
+      if (used + free == 0) exit 1
+      printf "INFO: actual usage %.2f%%; free %.2f GiB.\n", 100 * used / (used + free), free / 1048576
+      if (100 * used >= limit * (used + free))
+        printf "WARN: used space is at or above %d%%; startup is governed by free space.\n", limit
+    }
+  '; then
+    log "ERROR: cannot calculate storage usage for ${STORAGE_PATH}"
+    exit 1
+  fi
+else
+  log "INFO: hold threshold: used >= ${MAX_USED_PERCENT}% or free < ${MIN_FREE_GB}GB"
+  if [ "${used_percent}" -ge "${MAX_USED_PERCENT}" ]; then
+    hold_reason="used space is ${used_percent}%"
+  fi
 fi
 if [ "${available_gb}" -lt "${MIN_FREE_GB}" ]; then
   if [ -n "${hold_reason}" ]; then
